@@ -32,6 +32,33 @@ namespace PokerTD
             return HandType.HighCard;
         }
 
+        /// <summary>True when the cards contain this hand, like Balatro's "contains" Jokers (The Duo, The Tribe):
+        /// a Full House contains a Pair, Two Pair and Three of a Kind; a Straight Flush contains a Straight and a Flush.
+        /// Used by Hand Furnace (Wong, 2026-11-26: "is" was too strict for a Common/Uncommon machine).</summary>
+        public static bool Contains(IReadOnlyList<Card> cards, HandType want)
+        {
+            if (cards == null || cards.Count == 0) return want == HandType.HighCard;
+            var groups = cards.GroupBy(c => c.rank).Select(g => g.Count()).OrderByDescending(n => n).ToList();
+            int need = TDGame.Instance != null ? TDGame.Instance.config.flushStraightCards : 5;
+            bool enough = cards.Count >= need;
+            bool flush = enough && cards.GroupBy(c => c.suit).Any(g => g.Count() >= need);
+            bool straight = enough && HasRun(cards.Select(c => c.rank).Distinct().ToList(), need);
+            int pairs = groups.Count(n => n >= 2);
+            switch (want)
+            {
+                case HandType.HighCard: return true;
+                case HandType.Pair: return groups[0] >= 2;
+                case HandType.TwoPair: return pairs >= 2;
+                case HandType.ThreeOfAKind: return groups[0] >= 3;
+                case HandType.Straight: return straight;
+                case HandType.Flush: return flush;
+                case HandType.FullHouse: return groups[0] >= 3 && groups.Count > 1 && groups[1] >= 2;
+                case HandType.FourOfAKind: return groups[0] >= 4;
+                case HandType.StraightFlush: return straight && flush;
+            }
+            return false;
+        }
+
         /// <summary>True when 'need' ranks follow each other. The ace counts high (14) and low (1).</summary>
         static bool HasRun(List<int> ranks, int need)
         {

@@ -57,7 +57,7 @@ namespace BrickPanic
             {
                 if (p == null || !p.Alive) continue;
                 float k = p.MaxHealth > 0f ? p.Health / p.MaxHealth : 0f;
-                bool show = BPJuice.On && (disaster || !hideWhenFull || k < 0.999f);
+                bool show = BPJuice.On && !p.Hidden && (disaster || !hideWhenFull || k < 0.999f);   // hidden in a turret: no bar
                 if (!bars.TryGetValue(p, out var b)) { if (!show) continue; bars[p] = b = Make(); }
                 if (b.root.gameObject.activeSelf != show) b.root.gameObject.SetActive(show);
                 if (!show) continue;

@@ -10,35 +10,59 @@ namespace BrickPanic
     {
         [Tooltip("Brick meshes used for particles (small bricks look best: 1x1, 1x2, 2x2).")]
         public Mesh[] meshes;
-        [Tooltip("Material for the particles (URP Lit with emission on: M_BP_Fx). Colour and glow are set per brick.")]
+        [Tooltip("Old per-object material (URP Lit, M_BP_Fx). Not used for drawing any more; kept for reference.")]
         public Material material;
-        [Tooltip("Most particle bricks alive at the same time. Older ones are reused. Default 700.")]
+        [Tooltip("Material with the BrickPanic/FxInstanced shader. Empty = loaded from Resources/M_BP_FxInstanced.")]
+        public Material instancedMaterial;
+        [Tooltip("Most particle bricks alive at the same time. Older ones are reused. Max 1000. Default 700.")]
         public int maxParticles = 700;
         [Tooltip("Size of one particle brick at size 1, as a scale of the mesh. Default 1.")]
         public float baseScale = 1f;
 
         public static BrickFx Instance { get; private set; }
 
-        class Particle
+        // GPU instancing (Wong, 2026-11-25): no GameObject per particle any more. Each frame the live particles
+        // are sorted by mesh and drawn with one Graphics.RenderMeshInstanced call per mesh, with the colour
+        // and glow per instance. Before: up to 700 renderers = up to 700 draw calls (volcano L3: 1412 batches).
+        struct Particle
         {
-            public Transform t;
-            public MeshRenderer r;
-            public Vector3 velocity, spin;
+            public Vector3 pos, velocity, spin;
+            public Quaternion rot;
             public float age, life, size, gravity, drag, glow;
             public Color start, end;
+            public int mesh;
             public bool alive;
         }
 
-        readonly List<Particle> pool = new List<Particle>();
-        int next;
-        MaterialPropertyBlock mpb;
-        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        Particle[] particles;
+        int used, next;
+        Matrix4x4[][] matrices;
+        Vector4[][] colors, glows;
+        int[] counts;
+        MaterialPropertyBlock[] blocks;
+        Material drawMat;
+        static readonly int ColorId = Shader.PropertyToID("_Color");
+        static readonly int EmissionId = Shader.PropertyToID("_Emission");
+        static readonly Bounds Everywhere = new Bounds(Vector3.zero, Vector3.one * 2000f);
 
         void Awake()
         {
             Instance = this;
-            mpb = new MaterialPropertyBlock();
+            maxParticles = Mathf.Clamp(maxParticles, 16, 1000);   // one instanced draw holds up to 1023
+            particles = new Particle[maxParticles];
+            int m = Mathf.Max(1, meshes != null ? meshes.Length : 0);
+            matrices = new Matrix4x4[m][]; colors = new Vector4[m][]; glows = new Vector4[m][];
+            counts = new int[m]; blocks = new MaterialPropertyBlock[m];
+            for (int i = 0; i < m; i++)
+            {
+                matrices[i] = new Matrix4x4[maxParticles];
+                colors[i] = new Vector4[maxParticles];
+                glows[i] = new Vector4[maxParticles];
+                blocks[i] = new MaterialPropertyBlock();
+            }
+            drawMat = instancedMaterial != null ? instancedMaterial : Resources.Load<Material>("M_BP_FxInstanced");
+            if (drawMat != null) drawMat.enableInstancing = true;
+            else Debug.LogWarning("BrickFx: no instanced material (Resources/M_BP_FxInstanced). Effects are hidden.");
         }
 
         /// <summary>One brick particle.</summary>
@@ -54,60 +78,60 @@ namespace BrickPanic
 
         void Spawn(Vector3 pos, Vector3 velocity, float life, float size, Color start, Color end, float glow, float gravity, float drag)
         {
-            Particle p;
-            if (pool.Count < maxParticles)
+            if (meshes == null || meshes.Length == 0) return;
+            int i;
+            if (used < particles.Length) i = used++;
+            else { i = next; next = (next + 1) % particles.Length; }   // reuse the oldest slot
+            particles[i] = new Particle
             {
-                var go = new GameObject("FxBrick");
-                go.transform.SetParent(transform, false);
-                go.AddComponent<MeshFilter>().sharedMesh = meshes[pool.Count % meshes.Length];
-                var r = go.AddComponent<MeshRenderer>();
-                r.sharedMaterial = material;
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                p = new Particle { t = go.transform, r = r };
-                pool.Add(p);
-            }
-            else
-            {
-                p = pool[next];               // reuse the oldest slot
-                next = (next + 1) % pool.Count;
-            }
-            p.t.gameObject.SetActive(true);
-            p.t.SetPositionAndRotation(pos, Random.rotation);
-            p.velocity = velocity;
-            p.spin = Random.insideUnitSphere * 200f;
-            p.age = 0f;
-            p.life = Mathf.Max(0.05f, life);
-            p.size = size * baseScale;
-            p.gravity = gravity;
-            p.drag = drag;
-            p.glow = glow;
-            p.start = start;
-            p.end = end;
-            p.alive = true;
-            p.t.localScale = Vector3.zero;
+                pos = pos, velocity = velocity, rot = Random.rotation, spin = Random.insideUnitSphere * 200f,
+                age = 0f, life = Mathf.Max(0.05f, life), size = size * baseScale, gravity = gravity, drag = drag, glow = glow,
+                start = start, end = end, mesh = i % meshes.Length, alive = true
+            };
         }
 
         void Update()
         {
+            if (particles == null) return;
             float dt = Time.deltaTime;
             Vector3 g = Physics.gravity;
-            foreach (var p in pool)
+            for (int m = 0; m < counts.Length; m++) counts[m] = 0;
+            for (int i = 0; i < used; i++)
             {
+                ref Particle p = ref particles[i];
                 if (!p.alive) continue;
                 p.age += dt;
                 float k = p.age / p.life;
-                if (k >= 1f) { p.alive = false; p.t.gameObject.SetActive(false); continue; }
+                if (k >= 1f) { p.alive = false; continue; }
                 p.velocity += g * (p.gravity * dt);
                 p.velocity *= Mathf.Max(0f, 1f - p.drag * dt);
-                p.t.position += p.velocity * dt;
-                p.t.Rotate(p.spin * dt, Space.Self);
+                p.pos += p.velocity * dt;
+                p.rot = Quaternion.Normalize(p.rot * Quaternion.Euler(p.spin * dt));   // keep it a unit quaternion (drift breaks Matrix4x4.TRS)
                 // pop in fast, keep size, shrink away at the end
                 float s = k < 0.12f ? k / 0.12f : 1f - Mathf.SmoothStep(0f, 1f, (k - 0.6f) / 0.4f);
-                p.t.localScale = Vector3.one * (p.size * Mathf.Max(0f, s));
+                float scale = p.size * Mathf.Max(0f, s);
+                if (scale <= 0.0001f) continue;
                 Color c = Color.Lerp(p.start, p.end, k);
-                mpb.SetColor(BaseColorId, c);
-                mpb.SetColor(EmissionId, c * (p.glow * (1f - k * 0.7f)));
-                p.r.SetPropertyBlock(mpb);
+                int n = counts[p.mesh]++;
+                matrices[p.mesh][n] = Matrix4x4.TRS(p.pos, p.rot, new Vector3(scale, scale, scale));
+                colors[p.mesh][n] = c;
+                glows[p.mesh][n] = c * (p.glow * (1f - k * 0.7f));
+            }
+            if (drawMat == null) return;
+            for (int m = 0; m < counts.Length; m++)
+            {
+                if (counts[m] == 0 || meshes[m] == null) continue;
+                blocks[m].SetVectorArray(ColorId, colors[m]);
+                blocks[m].SetVectorArray(EmissionId, glows[m]);
+                var rp = new RenderParams(drawMat)
+                {
+                    matProps = blocks[m],
+                    shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off,
+                    receiveShadows = false,
+                    layer = gameObject.layer,
+                    worldBounds = Everywhere
+                };
+                Graphics.RenderMeshInstanced(rp, meshes[m], 0, matrices[m], counts[m]);
             }
         }
 

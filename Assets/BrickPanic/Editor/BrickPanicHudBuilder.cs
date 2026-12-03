@@ -658,5 +658,233 @@ namespace BrickPanic.EditorTools
             }
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
+
+        // ------------------------------------------------------------ gadgets (category C), Wong 2026-11-25
+
+        const string GadgetDir = Root + "/Data/Gadgets";
+
+        /// <summary>One mesh for the turret shop picture: base brick, head and a barrel of three round bricks.</summary>
+        static Mesh TurretIconMesh(Mesh body, Mesh round)
+        {
+            var parts = new System.Collections.Generic.List<CombineInstance>
+            {
+                new CombineInstance { mesh = body, transform = Matrix4x4.identity },
+                new CombineInstance { mesh = body, transform = Matrix4x4.TRS(new Vector3(0f, 0.6f, 0f), Quaternion.identity, new Vector3(0.8f, 0.9f, 0.8f)) },
+            };
+            for (int i = 0; i < 3; i++)
+                parts.Add(new CombineInstance { mesh = round, transform = Matrix4x4.TRS(new Vector3(0f, 0.92f, 0.15f + i * 0.5f), Quaternion.Euler(70f, 0f, 0f), Vector3.one * 0.8f) });
+            var m = new Mesh { name = "TurretIcon" };
+            m.CombineMeshes(parts.ToArray(), true, true);
+            m.RecalculateBounds();
+            return m;
+        }
+
+        [MenuItem("Brick Panic/Add Gadgets (keeps your HUD edits)")]
+        public static void AddGadgetsMenu()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("Stop Play mode first."); return; }
+            var hud = Object.FindFirstObjectByType<BrickPanicHud>();
+            var build = Object.FindFirstObjectByType<BuildController>();
+            if (hud == null || build == null) { Debug.LogError("[BrickPanic] No HUD or BuildController in the scene."); return; }
+            theme = hud.theme != null ? hud.theme : EnsureTheme();
+            Directory.CreateDirectory(GadgetDir);
+
+            ShapeDef S(string n) => AssetDatabase.LoadAssetAtPath<ShapeDef>(Root + "/Data/Shapes/SHP_" + n + ".asset");
+            MaterialDef M(string n) => AssetDatabase.LoadAssetAtPath<MaterialDef>(Root + "/Data/Materials/MAT_" + n + ".asset");
+            var plastic = M("Plastic"); var stone = M("Stone"); var steel = M("Steel"); var wood = M("Wood");
+
+            MaterialDef Mat(string name, MaterialDef from, System.Action<MaterialDef> set)
+            {
+                string path = Root + "/Data/Materials/MAT_" + name + ".asset";
+                var m = AssetDatabase.LoadAssetAtPath<MaterialDef>(path);
+                if (m == null) { m = Object.Instantiate(from); AssetDatabase.CreateAsset(m, path); }
+                m.displayName = name;
+                set(m);
+                EditorUtility.SetDirty(m);
+                return m;
+            }
+            var tankMat = Mat("Tank", plastic, m => { m.color = new Color(0.3f, 0.62f, 1f); m.massPerStud = plastic.massPerStud * 2f; m.durability = wood.durability; m.heatSeconds = 1f; m.floats = false; });
+            var sandMat = Mat("Sand", stone, m => { m.color = new Color(0.86f, 0.74f, 0.5f); m.heatSeconds = 0f; m.floats = false; m.friction = 1f; m.smoothness = 0.1f; m.metallic = 0f; });
+            var marketMat = Mat("Market", plastic, m => { m.color = new Color(1f, 0.45f, 0.65f); m.durability = plastic.durability / 3f; });
+
+            string chainPath = Root + "/Data/Materials/M_BP_Chain.mat";
+            var chainLook = AssetDatabase.LoadAssetAtPath<Material>(chainPath);
+            if (chainLook == null)
+            {
+                var brickMat = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Data/Materials/M_BP_Brick.mat");
+                chainLook = brickMat != null ? new Material(brickMat) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(chainLook, chainPath);
+            }
+            chainLook.SetColor("_BaseColor", new Color(0.22f, 0.22f, 0.26f));
+            if (chainLook.HasProperty("_Metallic")) chainLook.SetFloat("_Metallic", 0.6f);
+            EditorUtility.SetDirty(chainLook);
+
+            GadgetDef G(string file, GadgetDef.Kind kind, string name, string desc, ShapeDef shape, MaterialDef mat, Color tint, float price, float height)
+            {
+                string path = GadgetDir + "/GAD_" + file + ".asset";
+                var g = AssetDatabase.LoadAssetAtPath<GadgetDef>(path);
+                bool isNew = g == null;
+                if (isNew) { g = ScriptableObject.CreateInstance<GadgetDef>(); AssetDatabase.CreateAsset(g, path); }
+                g.kind = kind; g.displayName = name; g.description = desc; g.shape = shape; g.material = mat; g.heightScale = height;
+                if (isNew) { g.tint = tint; g.price = price; }   // later changes by Wong are kept
+                EditorUtility.SetDirty(g);
+                return g;
+            }
+            var gads = new[]
+            {
+                G("WaterTank", GadgetDef.Kind.WaterTank, "Water Tank", "Bursts when hit, heated or knocked over: puts out all fire within 5 m and turns lava into stone.",
+                  S("brick-2x2"), tankMat, new Color(0.3f, 0.62f, 1f), 6f, 2f),
+                G("Sandbag", GadgetDef.Kind.Sandbag, "Sandbag", "Heavy, no joints: waves cannot push it. Soaks up 6 wave bricks, then it tears. Only one layer high.",
+                  S("brick-2x4"), sandMat, new Color(0.86f, 0.74f, 0.5f), 2f, 1f),
+                G("AnchorChain", GadgetDef.Kind.AnchorChain, "Anchor Chain", "Click a brick, then the ground or another brick. Ties them together against wind, waves and shaking. Snaps if pulled very hard.",
+                  S("brick-1x1"), steel, new Color(0.22f, 0.22f, 0.26f), 2f, 1f),
+                G("LightningRod", GadgetDef.Kind.LightningRod, "Lightning Rod", "Takes every strike near it and sends it safely into the ground. The higher it stands, the wider it reaches. Melts after 3 strikes.",
+                  S("brick-1x1-round"), steel, new Color(0.85f, 0.5f, 0.25f), 10f, 3f),
+                G("Market", GadgetDef.Kind.Market, "Market", "Worth 40% more for every round it survives, and sells for its full value. Very fragile!",
+                  S("brick-2x2"), marketMat, new Color(1f, 0.45f, 0.65f), 15f, 1f),
+                G("Cannon", GadgetDef.Kind.Cannon, "Cannon", "Turret. Needs a person (not a kid). Breaks meteors, splits big ones, blows up lava bombs in the air. Overheats. A roof above it blocks the shot. Click it in a disaster to steer.",
+                  S("brick-2x2"), stone, new Color(0.35f, 0.36f, 0.4f), 12f, 1f),
+                G("WaterGun", GadgetDef.Kind.WaterGun, "Water Gun", "Turret. Needs a person (not a kid). Cools lava bombs into stone and meteors (no fire), puts out fire in range. A roof above it blocks the shot. Click it in a disaster to steer.",
+                  S("brick-2x2"), stone, new Color(0.9f, 0.92f, 0.95f), 8f, 1f),
+            };
+
+            string[] shortNames = { "Tank", "Sandbag", "Chain", "Rod", "Market", "Cannon", "Water" };
+            for (int i = 0; i < gads.Length; i++) { gads[i].cardName = shortNames[i]; EditorUtility.SetDirty(gads[i]); }
+
+            // shop pictures
+            foreach (var g in gads)
+            {
+                Mesh mesh;
+                Material look;
+                if (g.kind == GadgetDef.Kind.AnchorChain) { mesh = ChainIconMesh(); look = chainLook; }
+                else if (g.kind == GadgetDef.Kind.Cannon || g.kind == GadgetDef.Kind.WaterGun)
+                {
+                    // turret: base + head + barrel meshes (round 1x1 for the barrel)
+                    var round = S("brick-1x1-round");
+                    g.effectMeshes = new[] { round != null ? round.mesh : g.shape.mesh, g.shape.mesh };
+                    mesh = TurretIconMesh(g.shape.mesh, round != null ? round.mesh : g.shape.mesh);
+                    look = g.material.Tinted(g.kind == GadgetDef.Kind.Cannon ? new Color(0.55f, 0.56f, 0.6f) : new Color(0.35f, 0.62f, 1f));
+                }
+                else { mesh = ScaledMesh(g.shape.mesh, new Vector3(1f, g.heightScale, 1f)); look = g.material.Tinted(g.tint); }
+                g.icon = RenderIcon(mesh, look, "Gadget_" + g.name);
+                EditorUtility.SetDirty(g);
+            }
+            AssetDatabase.SaveAssets();
+
+            Undo.RecordObject(build, "Gadgets");
+            build.gadgets = gads;
+            build.chainMaterial = chainLook;
+            EditorUtility.SetDirty(build);
+
+            // the GADGETS card: a copy of the PEOPLE card, one step to the right; the shop popup gets one step wider
+            Undo.RecordObject(hud, "Gadget card");
+            if (hud.gadgetCard == null && hud.personCard != null && hud.categoryPopup != null)
+            {
+                var src = (RectTransform)hud.personCard.transform;
+                float step = hud.materialCards.Length > 1
+                    ? ((RectTransform)hud.materialCards[1].transform).anchoredPosition.x - ((RectTransform)hud.materialCards[0].transform).anchoredPosition.x
+                    : src.sizeDelta.x + 16f;
+                var copy = Object.Instantiate(src.gameObject, src.parent);
+                copy.name = "Gadgets";
+                Undo.RegisterCreatedObjectUndo(copy, "Gadget card");
+                var rt = (RectTransform)copy.transform;
+                rt.anchoredPosition = src.anchoredPosition + Vector2.right * step;
+                var card = copy.GetComponent<BPCard>();
+                hud.gadgetCard = card;
+                Undo.RecordObject(hud.categoryPopup, "Shop width");
+                hud.categoryPopup.sizeDelta += new Vector2(step, 0f);
+                // keep the popup's left edge where it was when the pivot is centred
+                hud.categoryPopup.anchoredPosition += new Vector2(step * hud.categoryPopup.pivot.x, 0f);
+            }
+            if (hud.gadgetCard != null)
+            {
+                if (hud.gadgetCard.nameText != null) hud.gadgetCard.nameText.text = "GADGETS";
+                if (hud.gadgetCard.keyText != null) { hud.gadgetCard.keyText.text = ""; hud.gadgetCard.keyText.transform.parent.gameObject.SetActive(false); }
+                if (hud.gadgetCard.icon != null) { hud.gadgetCard.icon.sprite = gads[0].icon; hud.gadgetCard.icon.color = Color.white; }
+            }
+            if (hud.personCard != null && hud.personCard.nameText != null) hud.personCard.nameText.text = "PEOPLE";
+            EditorUtility.SetDirty(hud);
+            EditorSceneManager.MarkSceneDirty(hud.gameObject.scene);
+            EditorSceneManager.SaveScene(hud.gameObject.scene);
+            Debug.Log("[BrickPanic] gadgets added: " + gads.Length + " (the rest of the HUD is untouched).");
+        }
+
+        /// <summary>A copy of a mesh stretched by scale (for the tall tank and rod pictures).</summary>
+        static Mesh ScaledMesh(Mesh m, Vector3 scale)
+        {
+            if (m == null) return null;
+            var c = new CombineInstance { mesh = m, transform = Matrix4x4.Scale(scale) };
+            var r = new Mesh();
+            r.CombineMeshes(new[] { c }, true, true);
+            r.RecalculateBounds();
+            return r;
+        }
+
+        /// <summary>Five chain links in a slanted row (picture only).</summary>
+        static Mesh ChainIconMesh()
+        {
+            var box = MapGenerator.BoxMesh();
+            var parts = new CombineInstance[5];
+            for (int i = 0; i < 5; i++)
+                parts[i] = new CombineInstance
+                {
+                    mesh = box,
+                    transform = Matrix4x4.TRS(new Vector3(i * 0.32f, -i * 0.22f, 0f), Quaternion.Euler(0f, 0f, -35f) * Quaternion.Euler(i % 2 == 0 ? 0f : 90f, 0f, 0f),
+                                              new Vector3(0.42f, 0.14f, 0.2f))
+                };
+            var r = new Mesh();
+            r.CombineMeshes(parts, true, true);
+            r.RecalculateBounds();
+            return r;
+        }
+
+        /// <summary>Shop popup with three cards only: BRICKS, PEOPLE, GADGETS (Wong, 2026-11-25). The plastic card becomes
+        /// BRICKS, the other material cards are switched off (materials are a list now). Prices and key badges on the three
+        /// cards are hidden: only B (shop) has a key. Safe to run twice; touches nothing else.</summary>
+        [MenuItem("Brick Panic/Shop: 3 Categories (keeps your HUD edits)")]
+        public static void ShopThreeCategoriesMenu()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("Stop Play mode first."); return; }
+            var hud = Object.FindFirstObjectByType<BrickPanicHud>();
+            if (hud == null) { Debug.LogError("[BrickPanic] No HUD in the scene."); return; }
+            if (hud.gadgetCard == null) AddGadgetsMenu();
+            Undo.RecordObject(hud, "Shop 3 categories");
+            if (hud.bricksCard == null && hud.materialCards != null && hud.materialCards.Length > 0)
+            {
+                hud.bricksCard = hud.materialCards[0];
+                for (int i = 1; i < hud.materialCards.Length; i++)
+                    if (hud.materialCards[i] != null) { Undo.RecordObject(hud.materialCards[i].gameObject, "Hide material card"); hud.materialCards[i].gameObject.SetActive(false); }
+                hud.materialCards = new BPCard[0];
+            }
+            if (hud.bricksCard != null)
+            {
+                Undo.RecordObject(hud.bricksCard.gameObject, "Bricks card");
+                hud.bricksCard.gameObject.name = "Bricks";
+                if (hud.bricksCard.nameText != null) { Undo.RecordObject(hud.bricksCard.nameText, "Bricks name"); hud.bricksCard.nameText.text = "BRICKS"; }
+            }
+            var cards = new[] { hud.bricksCard, hud.personCard, hud.gadgetCard };
+            float x = 24f, gap = 16f, h = 0f;
+            foreach (var c in cards)
+            {
+                if (c == null) continue;
+                var rt = (RectTransform)c.transform;
+                Undo.RecordObject(rt, "Shop card");
+                rt.anchoredPosition = new Vector2(x + rt.sizeDelta.x * 0.5f, rt.anchoredPosition.y);
+                x += rt.sizeDelta.x + gap;
+                h = Mathf.Max(h, rt.sizeDelta.y);
+                if (c.priceText != null) { Undo.RecordObject(c.priceText.gameObject, "Hide price"); c.priceText.gameObject.SetActive(false); }
+                if (c.keyText != null && c.keyText.transform.parent != c.transform) { Undo.RecordObject(c.keyText.transform.parent.gameObject, "Hide key"); c.keyText.transform.parent.gameObject.SetActive(false); }
+                EditorUtility.SetDirty(c);
+            }
+            if (hud.categoryPopup != null)
+            {
+                Undo.RecordObject(hud.categoryPopup, "Shop width");
+                hud.categoryPopup.sizeDelta = new Vector2(x - gap + 24f, hud.categoryPopup.sizeDelta.y);
+            }
+            EditorUtility.SetDirty(hud);
+            EditorSceneManager.MarkSceneDirty(hud.gameObject.scene);
+            EditorSceneManager.SaveScene(hud.gameObject.scene);
+            Debug.Log("[BrickPanic] shop: 3 categories (the rest of the HUD is untouched).");
+        }
     }
 }

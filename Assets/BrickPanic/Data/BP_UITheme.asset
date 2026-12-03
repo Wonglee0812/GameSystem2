@@ -36,6 +36,7 @@ MonoBehaviour:
   volcano: {fileID: 21300000, guid: f2bb37c718bf8c74ea0733c64624eb62, type: 3}
   tornado: {fileID: 21300000, guid: 7121005fe3aad0043a2110f06507ada5, type: 3}
   lightning: {fileID: 21300000, guid: ba9cb3fa7939ea64bbd76909ad83794a, type: 3}
+  meteor: {fileID: 21300000, guid: 99a0b80cdf8b56a46adc10d1e17a2481, type: 3}
   cream: {r: 1, g: 0.97, b: 0.9, a: 1}
   ink: {r: 0.17, g: 0.13, b: 0.2, a: 1}
   yellow: {r: 1, g: 0.8, b: 0.2, a: 1}
@@ -48,4 +49,5 @@ MonoBehaviour:
   tsunamiColor: {r: 0.25, g: 0.7, b: 1, a: 1}
   volcanoColor: {r: 1, g: 0.32, b: 0.2, a: 1}
   tornadoColor: {r: 0.55, g: 0.62, b: 0.7, a: 1}
+  meteorColor: {r: 1, g: 0.42, b: 0.28, a: 1}
   lightningColor: {r: 0.62, g: 0.45, b: 1, a: 1}

@@ -25,6 +25,13 @@ namespace PokerTD.UI
 
         [Header("Follow")]
         public float followSpeed = 18f;
+        [Header("Draw (deal from the deck)")]
+        [Tooltip("Follow speed while a card flies from the deck to the hand. Lower = slower, softer draw (Wong 2026-11-25: the old draw at followSpeed was too fast). Default 6.")]
+        public float drawSpeed = 6f;
+        [Tooltip("Most swing (degrees) while a card is drawn, so it does not flap on the way. Default 10.")]
+        public float drawMaxSwing = 10f;
+        [Tooltip("Seconds after the card leaves the deck before it flips face up. Default 0.3.")]
+        public float drawFlipDelay = 0.3f;
         [Tooltip("Degrees of swing per pixel the card lags behind its target.")]
         public float rotationPerPixel = 0.12f;
         public float maxSwing = 25f;
@@ -68,6 +75,7 @@ namespace PokerTD.UI
         CardPerspective perspective;
         CanvasGroup group;
         Vector2 dragTarget, holdPosition, smoothLag;
+        bool drawing;   // flying from the deck to the hand (slower follow, less swing)
         float swing, holdUntil;
         Vector2 currentTilt;
         bool built, faceUp = true, selected;
@@ -152,7 +160,8 @@ namespace PokerTD.UI
             holdUntil = Time.unscaledTime + delay;
             faceUp = false;
             RefreshSprite();
-            DOVirtual.DelayedCall(delay + 0.12f, Flip, true).SetLink(gameObject);
+            drawing = true;
+            DOVirtual.DelayedCall(delay + drawFlipDelay, Flip, true).SetLink(gameObject);
         }
 
         /// <summary>Starts at 'from' face up (a card that comes back from a tower).</summary>
@@ -221,13 +230,16 @@ namespace PokerTD.UI
             // 1. smooth follow towards the target
             bool held = Time.unscaledTime < holdUntil;
             Vector2 goal = held ? holdPosition : Dragging ? dragTarget : restPosition;
-            Vector2 pos = Vector2.Lerp(rt.anchoredPosition, goal, 1f - Mathf.Exp(-followSpeed * dt));
+            if (drawing && !held && (Dragging || Leaving || (rt.anchoredPosition - goal).sqrMagnitude < 9f)) drawing = false;   // arrived
+            float speed = drawing && !held ? drawSpeed : followSpeed;
+            Vector2 pos = Vector2.Lerp(rt.anchoredPosition, goal, 1f - Mathf.Exp(-speed * dt));
             rt.anchoredPosition = pos;
 
             // 2. swing: the card leans with its movement (lag behind the goal)
             Vector2 lag = pos - goal;
             smoothLag = Vector2.Lerp(smoothLag, lag, 1f - Mathf.Exp(-25f * dt));
-            float wantSwing = Mathf.Clamp((Dragging ? smoothLag.x : lag.x) * rotationPerPixel, -maxSwing, maxSwing);
+            float swingCap = drawing ? drawMaxSwing : maxSwing;
+            float wantSwing = Mathf.Clamp((Dragging ? smoothLag.x : lag.x) * rotationPerPixel, -swingCap, swingCap);
             swing = Mathf.Lerp(swing, wantSwing, 1f - Mathf.Exp(-20f * dt));
             float baseAngle = held || Dragging ? 0f : restAngle;
             rt.localRotation = Quaternion.Euler(0f, 0f, baseAngle + swing);

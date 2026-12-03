@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c38fa86668391b44aae9e2e67d85eb0, type: 3}
+  m_Name: GAD_LightningRod
+  m_EditorClassIdentifier: BrickPanic::BrickPanic.GadgetDef
+  kind: 3
+  displayName: Lightning Rod
+  cardName: Rod
+  description: Takes every strike near it and sends it safely into the ground. The
+    higher it stands, the wider it reaches. Melts after 3 strikes.
+  shape: {fileID: 11400000, guid: a5544adc6c809f54b84cfb119230aabd, type: 2}
+  material: {fileID: 11400000, guid: 3715fe8b7b110444987b3d8aa81a12d4, type: 2}
+  tint: {r: 0.85, g: 0.5, b: 0.25, a: 1}
+  price: 10
+  heightScale: 3
+  effectMaterial: {fileID: 0}
+  effectMeshes: []
+  icon: {fileID: 21300000, guid: 2a2b205a5c44ff2479891bee118d972b, type: 3}

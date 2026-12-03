@@ -126,6 +126,7 @@ namespace PokerTD.UI
             e.tag = UiKit.NewText(r, "Text", UiKit.Number, 22f, UiKit.Ink);
             e.tag.rectTransform.anchorMin = Vector2.zero; e.tag.rectTransform.anchorMax = Vector2.one;
             e.tag.rectTransform.offsetMin = e.tag.rectTransform.offsetMax = Vector2.zero;
+            LocLabel.Ensure(e.tag);   // FULL / FREE in Vietnamese need Potta One
             return e;
         }
 
@@ -144,23 +145,23 @@ namespace PokerTD.UI
             {
                 var t = config.towers[i];
                 bool ok = !limit && game.Gold >= t.cost;
-                towers[i].tag.text = limit ? "FULL" : $"${t.cost}";
+                towers[i].tag.text = limit ? Loc.T("card.full", "FULL") : $"${t.cost}";
                 towers[i].tagBg.color = ok ? UiKit.Gold : UiKit.Red;
                 towers[i].card.SetTint(ok ? Color.white : new Color(0.75f, 0.75f, 0.75f));
                 towers[i].card.lifted = selected == i;
                 if (towers[i].card.Hovering && Mouse.current != null)
-                    UiKit.ShowTip($"<b>{t.name.ToUpper()}</b>  <color=#FFC640>${t.cost}</color>\n<size=80%>Key {i + 1}. Click, then click a {(t.onPath ? "path" : "grass")} tile.{(limit ? "\n<color=#FF7060>Tower limit reached.</color>" : "")}</size>",
+                    UiKit.ShowTip($"<b>{t.name.ToUpper()}</b>  <color=#FFC640>${t.cost}</color>\n<size=80%>{(t.onPath ? Loc.T("tower.build.path", "Key {0}. Click, then click a path tile.", i + 1) : Loc.T("tower.build.grass", "Key {0}. Click, then click a grass tile.", i + 1))}{(limit ? $"\n<color=#FF7060>{Loc.T("tower.limit", "Tower limit reached.")}</color>" : "")}</size>",
                                   Mouse.current.position.ReadValue());
             }
             for (int i = 0; i < machines.Count; i++)
             {
                 var e = machines[i];
                 bool ok = game.CanPlaceMachine;
-                e.tag.text = ok ? "FREE" : "FULL";
+                e.tag.text = ok ? Loc.T("card.free", "FREE") : Loc.T("card.full", "FULL");
                 e.tagBg.color = ok ? UiKit.Green : UiKit.Red;
                 e.card.lifted = selected == config.towers.Length + i;
                 if (e.card.Hovering && Mouse.current != null)
-                    UiKit.ShowTip($"<b>{e.buff.name.ToUpper()} MACHINE</b>\n<size=80%>{e.buff.Short}. Key {config.towers.Length + i + 1}. Click, then click a grass tile.\nRight-click: sell for ${game.SellValue(e.buff)}.</size>",
+                    UiKit.ShowTip(DamageCalc.MachineTip(e.buff, $"<color=#BBBBBB>{Loc.T("tip.machine.stock", "Key {0}. Click, then click a grass tile. Right-click: sell for ${1}.", config.towers.Length + i + 1, game.SellValue(e.buff))}</color>"),
                                   Mouse.current.position.ReadValue());
             }
             Layout(!wasShown);
@@ -176,7 +177,7 @@ namespace PokerTD.UI
             for (int i = machines.Count; i < stock.Count; i++)
             {
                 int index = i;
-                int buffIndex = Array.IndexOf(game.config.buffs, stock[i]);
+                int buffIndex = Array.IndexOf(game.config.buffs, stock[i].Base);
                 var e = NewEntry("Machine_" + i, UiKit.MachineFace(buffIndex));
                 if (zone != null) ResizeEntry(e);
                 e.buff = stock[i];

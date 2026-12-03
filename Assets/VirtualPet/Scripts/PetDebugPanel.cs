@@ -15,6 +15,8 @@ namespace WindPet
         [Tooltip("Folded = only a small button. Click it (or press F1) to open the panel.")]
         public bool visible = false;
         public float spendAmount = 10f;
+        [Tooltip("Show the small Debug button in a built game too. Off = in a build the panel only opens with F1 (for the developer). Default off.")]
+        public bool buttonInBuilds = false;
 
         Rect window = new Rect(0, 110, 330, 400);
 
@@ -31,7 +33,7 @@ namespace WindPet
             if (stats == null || fsm == null) return;
             if (!visible)
             {
-                if (GUI.Button(new Rect(Screen.width - 90, 110, 74, 24), "Debug")) visible = true;
+                if ((Application.isEditor || buttonInBuilds) && GUI.Button(new Rect(Screen.width - 90, 110, 74, 24), "Debug")) visible = true;
                 return;
             }
             window = GUILayout.Window(GetInstanceID(), window, Draw, "Pet bars (F1)");

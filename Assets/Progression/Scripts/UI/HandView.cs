@@ -27,6 +27,7 @@ namespace PokerTD.UI
         public float fanAngle = 3.5f;
         public float fanDrop = 2.5f;
         public float selectedLift = 40f;
+        [Tooltip("Seconds between two cards of one deal. Default 0.07; the scene uses 0.12 (slower draw, Wong 2026-11-25).")]
         public float dealDelay = 0.07f;
 
         [Header("Zone (Wong's CardArea): the hand fills it; card size follows its height")]
@@ -105,7 +106,7 @@ namespace PokerTD.UI
             if (show && !wasShown) DealAll();
             wasShown = show;
 
-            discardLabel.text = "Discard";   // the count is in HAND on the table (Wong, 2026-11-24)
+            discardLabel.text = Loc.T("btn.discard", "Discard");   // the count is in HAND on the table (Wong, 2026-11-24)
             deckCount.text = Hand.DeckCount.ToString();
             MarkActive(sortRank, Hand.Mode == CardHand.SortMode.Rank);
             MarkActive(sortSuit, Hand.Mode == CardHand.SortMode.Suit);
@@ -154,6 +155,7 @@ namespace PokerTD.UI
             {
                 deckPile = existing;
                 deckCount = existing.GetComponentInChildren<TMP_Text>(true);
+                HookDeckPile();
                 return;
             }
             deckPile = new GameObject("DeckPile", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -181,6 +183,23 @@ namespace PokerTD.UI
             label.fontSize = 26f;
             label.raycastTarget = false;
             deckCount = label;
+            HookDeckPile();
+        }
+
+        /// <summary>Click the deck pile: the deck panel (InfoPanels, Wong 2026-11-25). The pile gets an
+        /// invisible raycast image and a button; its hover grows it a little.</summary>
+        void HookDeckPile()
+        {
+            if (deckPile == null) return;
+            var hit = deckPile.GetComponent<Image>();
+            if (hit == null) { hit = deckPile.gameObject.AddComponent<Image>(); hit.color = new Color(1f, 1f, 1f, 0f); }
+            hit.raycastTarget = true;
+            var b = deckPile.GetComponent<Button>();
+            if (b == null) b = deckPile.gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            b.onClick.RemoveAllListeners();
+            b.onClick.AddListener(() => { if (InfoPanels.Instance != null) InfoPanels.Instance.ToggleDeck(); });
+            if (deckPile.GetComponent<PolishButton>() == null) deckPile.gameObject.AddComponent<PolishButton>().hoverScale = 1.06f;
         }
 
         void Rebuild()

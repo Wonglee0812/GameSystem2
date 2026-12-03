@@ -15,9 +15,9 @@ namespace PokerTD
             var go = new GameObject("FloatText");
             go.transform.position = position;
             var t = go.AddComponent<TextMeshPro>();
+            UI.UiKit.SetFont(t, UI.UiKit.ForLanguage(UI.UiKit.Number), 0.2f);   // game font, not the TMP default (Wong, 2026-11-25)
             t.text = message;
             t.fontSize = 5f;
-            t.fontStyle = FontStyles.Bold;
             t.alignment = TextAlignmentOptions.Center;
             t.color = color;
             t.rectTransform.sizeDelta = new Vector2(8f, 3f);

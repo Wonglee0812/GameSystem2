@@ -165,8 +165,8 @@ namespace PokerTD.UI
             int index = cards.IndexOf(hovered);
             string block = game.ItemBlock(index);
             bool picking = game.PickingHandForItem == index;
-            string sub = picking ? "<color=#FFD860>Click a hand in COMBOS (Esc cancels).</color>"
-                       : block != null ? $"<color=#FF7060>{block}</color>" : hovered.item.description;
+            string sub = picking ? $"<color=#FFD860>{Loc.T("item.pick.short", "Click a hand in COMBOS (Esc cancels).")}</color>"
+                       : block != null ? $"<color=#FF7060>{block}</color>" : hovered.item.Description;
             UiKit.ShowTip($"<b>{hovered.item.name.ToUpper()}</b>\n<size=85%>{sub}</size>", pointer.position.ReadValue());
             if (CameraDragPan.Clicked)   // on release, not at the start of a camera drag
             {

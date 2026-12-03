@@ -83,8 +83,8 @@ namespace PokerTD.UI
                 card.lifted = picking;
                 if (card.Hovering && Mouse.current != null)
                 {
-                    string sub = picking ? "<color=#FFD860>Click a hand in COMBOS on the right board (Esc cancels).</color>"
-                               : block != null ? $"<color=#FF7060>{block}</color>" : item.description;
+                    string sub = picking ? $"<color=#FFD860>{Loc.T("item.pick", "Click a hand in COMBOS on the right board (Esc cancels).")}</color>"
+                               : block != null ? $"<color=#FF7060>{block}</color>" : item.Description;
                     UiKit.ShowTip($"<b>{item.name.ToUpper()}</b>\n<size=85%>{sub}</size>", Mouse.current.position.ReadValue());
                 }
             }

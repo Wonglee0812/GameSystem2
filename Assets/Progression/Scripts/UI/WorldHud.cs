@@ -156,29 +156,29 @@ namespace PokerTD.UI
             var game = TDGame.Instance;
             if (game == null) return;
             // every text is optional: Wong may delete the ones he does not want
-            Set(ante, ref lastAnte, $"{levelWord} {game.Ante}");
-            Set(wave, ref lastWave, $"WAVE {game.WaveInAnte} / {game.config.wavesPerAnte}");
+            Set(ante, ref lastAnte, Loc.T("hud.level", levelWord + " {0}", game.Ante));
+            Set(wave, ref lastWave, Loc.T("hud.wave", "WAVE {0} / {1}", game.WaveInAnte, game.config.wavesPerAnte));
             if (hint != null) hint.text = Hint(game);
             Set(gold, ref lastGold, $"{game.Gold}");   // number only (Wong, 2026-11-24)
-            Set(lives, ref lastLives, $"LIVES  {game.Lives}");
-            Set(towers, ref lastTowers, $"TOWERS  {Tower.All.Count}/{game.TowerLimit}");
-            Set(machines, ref lastMachines, $"MACHINES  {BuffMachine.All.Count}/{game.MachineLimit}{(game.MachineStock.Count > 0 ? $"  +{game.MachineStock.Count}" : "")}");
-            Set(discards, ref lastDiscards, $"DISCARDS  {game.Hand.DiscardsLeft}");
-            if (deck != null) deck.text = $"DECK  {game.Hand.DeckCount}";
+            Set(lives, ref lastLives, Loc.T("hud.lives", "LIVES  {0}", game.Lives));
+            Set(towers, ref lastTowers, Loc.T("hud.towers", "TOWERS  {0}/{1}", Tower.All.Count, game.TowerLimit));
+            Set(machines, ref lastMachines, Loc.T("hud.machines", "MACHINES  {0}/{1}", BuffMachine.All.Count, game.MachineLimit) + (game.MachineStock.Count > 0 ? $"  +{game.MachineStock.Count}" : ""));
+            Set(discards, ref lastDiscards, Loc.T("hud.discards", "DISCARDS  {0}", game.Hand.DiscardsLeft));
+            if (deck != null) deck.text = Loc.T("hud.deck", "DECK  {0}", game.Hand.DeckCount);
             bool fight = game.Current == TDGame.Phase.Deploy || game.Current == TDGame.Phase.Wave;
-            if (!fight && combos != null) combos.text = "<color=#BBA88F>Shown during the battle turn.</color>";
+            if (!fight && combos != null) combos.text = "<color=#BBA88F>" + Loc.T("hud.combos.shop", "Shown during the battle turn.") + "</color>";
         }
 
         static string Hint(TDGame game)
         {
-            if (game.PickingHandForItem >= 0) return "<color=#FFD860>PICK A HAND IN COMBOS (ESC CANCELS)</color>";
+            if (game.PickingHandForItem >= 0) return "<color=#FFD860>" + Loc.T("hint.pickhand", "PICK A HAND IN COMBOS (ESC CANCELS)") + "</color>";
             switch (game.Current)
             {
                 case TDGame.Phase.Deploy:
-                    return game.CanStartWave ? "READY: PRESS START WAVE (SPACE)" : "<color=#FF9C7A>PUT A CARD ON A TOWER TO START</color>";
-                case TDGame.Phase.Wave: return "WAVE IN PROGRESS";
-                case TDGame.Phase.Shop: return "SHOP: BUY, THEN CONTINUE";
-                case TDGame.Phase.GameOver: return "<color=#FF7060>GAME OVER: PRESS R</color>";
+                    return game.CanStartWave ? Loc.T("hint.ready", "READY: PRESS START WAVE (SPACE)") : "<color=#FF9C7A>" + Loc.T("hint.needcard", "PUT A CARD ON A TOWER TO START") + "</color>";
+                case TDGame.Phase.Wave: return Loc.T("hint.wave", "WAVE IN PROGRESS");
+                case TDGame.Phase.Shop: return Loc.T("hint.shop", "SHOP: BUY, THEN CONTINUE");
+                case TDGame.Phase.GameOver: return "<color=#FF7060>" + Loc.T("hint.gameover", "GAME OVER: PRESS R") + "</color>";
             }
             return "";
         }

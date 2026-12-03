@@ -226,6 +226,20 @@ namespace BrickPanic
         /// <summary>World height of the top of a cell's ground (studs not counted).</summary>
         public float TopY(int i, int j) => transform.position.y + Layers[i, j] * BrickGrid.BrickHeight;
 
+        /// <summary>Cell under a world point (false when outside the grid).</summary>
+        public bool CellAt(Vector3 world, out int i, out int j)
+        {
+            Vector3 l = transform.InverseTransformPoint(world);
+            float half = size * 0.5f;
+            i = Mathf.FloorToInt(l.x / Cell + half);
+            j = Mathf.FloorToInt(l.z / Cell + half);
+            return i >= 0 && j >= 0 && i < size && j < size;
+        }
+
+        /// <summary>The island of the current scene (for fire spreading on grass).</summary>
+        public static MapGenerator Current { get; private set; }
+        void OnEnable() { Current = this; }
+
         public bool Inside(int i, int j) => i >= 0 && j >= 0 && i < size && j < size && Layers[i, j] > 0;
 
         static float Fbm(float x, float z)

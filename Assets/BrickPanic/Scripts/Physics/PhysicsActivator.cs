@@ -81,7 +81,8 @@ namespace BrickPanic
                 l.joint.breakTorque = Mathf.Infinity;
             }
             foreach (var b in blocks) if (b != null) ConnectUp(b, fresh);
-            if (anchorToGround) foreach (var b in fresh) if (b != null) ConnectGround(b);
+            if (anchorToGround) foreach (var b in fresh) if (b != null && !b.noJoints) ConnectGround(b);
+            AnchorChain.ActivateAll();
             CancelInvoke(nameof(EndGrace));
             Invoke(nameof(EndGrace), graceSeconds);
         }
@@ -228,6 +229,7 @@ namespace BrickPanic
             {
                 var other = hits[i].GetComponent<Block>();
                 if (other == null || other == b || other.Body == null) continue;
+                if (b.noJoints || other.noJoints) continue;   // sandbags stand on their own weight
                 if (!fresh.Contains(b) && !fresh.Contains(other)) continue;   // old pair: keep the old joint (or none if it broke)
                 float studs = OverlapStuds(b.Box.bounds, other.Box.bounds);
                 if (studs < minOverlapStuds) continue;

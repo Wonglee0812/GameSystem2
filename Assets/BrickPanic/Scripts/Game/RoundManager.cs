@@ -7,7 +7,9 @@ namespace BrickPanic
 {
     /// <summary>The endless round loop. Forecast + build (no timer, the player presses Start) -> disaster -> settle ->
     /// count survivors -> reward and next round on the same map, or game over when survivors &lt; goal.
-    /// Standing bricks, their joints and their wear stay between rounds; rubble and dead people are cleared.</summary>
+    /// Bricks still on the island stay between rounds, with their joints and wear (Wong, 2026-11-25: also knocked-over
+    /// bricks, so the map does not get wiped). Only bricks still moving or hanging below the island top are cleared.
+    /// Dead people are cleared. The map pieces grow back when too few stand.</summary>
     public class RoundManager : MonoBehaviour
     {
         public enum State { Build, Disaster, Settle, Result, GameOver }
@@ -21,6 +23,7 @@ namespace BrickPanic
         public Eruption eruption;
         public Tornado tornado;
         public LightningStorm lightning;
+        public MeteorShower meteor;
 
         [Header("Goal and reward")]
         [Tooltip("Survivors needed in round 1. Default 5.")]
@@ -31,6 +34,8 @@ namespace BrickPanic
         public float baseReward = 40f;
         [Tooltip("Extra money for every survivor above the goal. Default 8.")]
         public float bonusPerExtraSurvivor = 8f;
+        [Tooltip("The reward grows by this part every round (0.15 = +15% per round, so round 5 pays 1.15^4 = 1.75x). Default 0.15 (Wong, 2026-11-25).")]
+        [Range(0f, 1f)] public float rewardGrowth = 0.15f;
 
         [Header("After the disaster")]
         [Tooltip("Seconds to wait after the disaster ends, so falling bricks and people come to rest before counting. Default 8 (Wong 2026-11-25: 3 s was too short, a person was hit after the count).")]
@@ -41,9 +46,11 @@ namespace BrickPanic
         public float stillSpeed = 0.8f;
         [Tooltip("Part of the missing health that survivors get back after a round (0.5 = half). Default 0.5.")]
         [Range(0f, 1f)] public float healBetweenRounds = 0.5f;
-        [Tooltip("A brick that moved more than this many metres during the round is rubble and is removed. Default 0.4.")]
+        [Tooltip("On = the old rule: every brick that moved or turned during the round is removed. Off = bricks that lie still on the island stay, even knocked over. Default off (Wong, 2026-11-25).")]
+        public bool clearMovedBricks = false;
+        [Tooltip("Only with clearMovedBricks: a brick that moved more than this many metres during the round is removed. Default 0.4.")]
         public float rubbleDistance = 0.4f;
-        [Tooltip("A brick that turned more than this many degrees during the round is rubble and is removed. Default 12.")]
+        [Tooltip("Only with clearMovedBricks: a brick that turned more than this many degrees during the round is removed. Default 12.")]
         public float rubbleAngle = 12f;
 
         [Header("Debug")]
@@ -59,6 +66,10 @@ namespace BrickPanic
         public int LastDead { get; private set; }
         public float LastReward { get; private set; }
         public int LastRubble { get; private set; }
+        /// <summary>Map pieces that grew back at the start of this build phase.</summary>
+        public int LastRefill { get; private set; }
+        /// <summary>Reward for surviving the current round with no extra survivors (base x growth).</summary>
+        public float RewardScale => Mathf.Pow(1f + rewardGrowth, Round - 1);
         /// <summary>People alive when the disaster started (for the live "dead" counter).</summary>
         public int AliveAtStart => aliveAtStart;
         /// <summary>True while F5 (new island) is still allowed: build phase of round 1, before any disaster.</summary>
@@ -68,7 +79,7 @@ namespace BrickPanic
         public string ForecastText => Next == null ? "" :
             Next.displayName + (HasSide ? " from the " + Tsunami.SideNames[NextSide] : "") + " - level " + Round;
         /// <summary>True when the next disaster comes from one side (tsunami, tornado): the forecast names the side.</summary>
-        public bool HasSide => Next != null && (Next == tsunami || Next == tornado);
+        public bool HasSide => Next != null && (Next == tsunami || Next == tornado || Next == meteor);
 
         readonly Dictionary<Block, Pose> startPose = new Dictionary<Block, Pose>();
         Disaster last;
@@ -91,6 +102,7 @@ namespace BrickPanic
             if (eruption != null) all.Add(eruption);
             if (tornado != null) all.Add(tornado);
             if (lightning != null) all.Add(lightning);
+            if (meteor != null) all.Add(meteor);
             if (all.Count > 1 && last != null) all.Remove(last);   // never the same disaster twice in a row
             Next = all[Random.Range(0, all.Count)];
             NextSide = tsunami != null ? tsunami.PickSide() : 0;
@@ -143,6 +155,7 @@ namespace BrickPanic
             Next.SetLevel(Round);
             if (Next == tsunami) tsunami.Begin(NextSide);
             else if (Next == tornado) tornado.Begin(NextSide);
+            else if (Next == meteor) meteor.Begin(NextSide);
             else Next.Begin();
             last = Next;
             Current = State.Disaster;
@@ -151,6 +164,7 @@ namespace BrickPanic
         /// <summary>Counts survivors, clears dead people and rubble, freezes the standing bricks and pays the reward.</summary>
         void Evaluate()
         {
+            FireRules.EndRound();
             LastSurvivors = Person.AliveCount;
             LastDead = Mathf.Max(0, aliveAtStart - LastSurvivors);
 
@@ -163,16 +177,22 @@ namespace BrickPanic
             var standing = new List<Block>();
             var rubbleList = new List<Block>();
             LastRubble = 0;
+            float islandBase = map != null ? map.transform.position.y : float.NegativeInfinity;
             foreach (var b in new List<Block>(Block.All))
             {
-                bool rubble = true;
-                if (startPose.TryGetValue(b, out var pose))
+                bool still = b.Body == null || b.Body.linearVelocity.magnitude < 0.5f;
+                bool rubble;
+                if (clearMovedBricks)
                 {
-                    float moved = Vector3.Distance(b.transform.position, pose.position);
-                    float turned = Quaternion.Angle(b.transform.rotation, pose.rotation);
-                    bool still = b.Body == null || b.Body.linearVelocity.magnitude < 0.5f;
-                    rubble = moved > rubbleDistance || turned > rubbleAngle || !still;
+                    rubble = true;
+                    if (startPose.TryGetValue(b, out var pose))
+                    {
+                        float moved = Vector3.Distance(b.transform.position, pose.position);
+                        float turned = Quaternion.Angle(b.transform.rotation, pose.rotation);
+                        rubble = moved > rubbleDistance || turned > rubbleAngle || !still;
+                    }
                 }
+                else rubble = !still || b.transform.position.y < islandBase;   // still falling, or hanging under the island
                 if (rubble) { LastRubble++; rubbleList.Add(b); }
                 else standing.Add(b);
             }
@@ -182,8 +202,9 @@ namespace BrickPanic
 
             if (LastSurvivors >= Goal)
             {
-                LastReward = baseReward + bonusPerExtraSurvivor * (LastSurvivors - Goal);
+                LastReward = Mathf.Round((baseReward + bonusPerExtraSurvivor * (LastSurvivors - Goal)) * RewardScale * 10f) / 10f;
                 build.money += LastReward;
+                Market.SurviveAll();
                 Current = State.Result;
             }
             else
@@ -224,6 +245,7 @@ namespace BrickPanic
             Round++;
             Goal += goalPerRound;
             PickNext();
+            LastRefill = map != null && map.dresser != null ? map.dresser.Refill() : 0;
             build.BeginBuildPhase();
             Current = State.Build;
         }
@@ -249,7 +271,8 @@ namespace BrickPanic
             Block.BreakLog.Clear();
             DisasterState.Intensity = 0f;
             DisasterState.WearScale = 1f;
-            SceneManager.LoadScene(gameObject.scene.name);   // the scene must be in the Build Profile scene list
+            Time.timeScale = 1f;
+            BrickTransition.Load(gameObject.scene.name);   // brick-wall scene change (the scene must be in the build list)
         }
 
         // ---------------- temporary HUD (the real UI is the next step) ----------------

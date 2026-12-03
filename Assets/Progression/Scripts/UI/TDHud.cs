@@ -19,6 +19,18 @@ namespace PokerTD.UI
         public Button[] towerButtons;
         public Button startWave;
         public GameObject gameOver;
+
+        [Header("Tooltip text per language (Wong 2026-11-26)")]
+        [Tooltip("Tooltip font in English (a TextMeshPro font asset). Empty = Super Chips SDF.")]
+        public TMP_FontAsset tipFontEnglish;
+        [Tooltip("Tooltip font in Vietnamese (a TextMeshPro font asset with Vietnamese letters). Empty = Potta One SDF.")]
+        public TMP_FontAsset tipFontVietnamese;
+        [Tooltip("Tooltip text size in English (Super Chips). Default 22. Change it in Play mode and hover something to see it.")]
+        public float tipSizeEnglish = 22f;
+        [Tooltip("Tooltip text size in Vietnamese (Potta One). Default 22.")]
+        public float tipSizeVietnamese = 22f;
+        [Tooltip("Extra space between letters in Vietnamese tooltips. 0 = normal.")]
+        public float tipSpacingVietnamese = 0f;
         public TMP_Text gameOverText;
 
         readonly List<Button> machineButtons = new List<Button>();
@@ -187,8 +199,8 @@ namespace PokerTD.UI
             gameOver.SetActive(true);
             gameOver.transform.SetAsLastSibling();
             var info = gameOver.transform.Find("Info")?.GetComponent<TMP_Text>();
-            if (info != null) { gameOverText.text = "GAME OVER"; info.text = $"YOU REACHED LEVEL {game.Ante}  ·  WAVE {game.WaveInAnte}\n<size=70%><color=#BBA88F>Press R or click Restart</color></size>"; }
-            else gameOverText.text = $"GAME OVER\n<size=50%>Reached level {game.Ante}, wave {game.WaveInAnte}\nPress R to restart</size>";
+            if (info != null) { gameOverText.text = Loc.T("gameover.title", "GAME OVER"); info.text = Loc.T("gameover.reached", "YOU REACHED LEVEL {0}  ·  WAVE {1}", game.Ante, game.WaveInAnte) + "\n<size=70%><color=#BBA88F>" + Loc.T("gameover.press", "Press R or click Restart") + "</color></size>"; }
+            else gameOverText.text = Loc.T("gameover.title", "GAME OVER") + "\n<size=50%>" + Loc.T("gameover.reached", "YOU REACHED LEVEL {0}  ·  WAVE {1}", game.Ante, game.WaveInAnte) + "</size>";
             var restart = gameOver.transform.Find("Restart")?.GetComponent<Button>();
             if (restart != null) { restart.onClick.RemoveAllListeners(); restart.onClick.AddListener(Restart); }
             var group = gameOver.GetComponent<CanvasGroup>();
@@ -204,10 +216,10 @@ namespace PokerTD.UI
         void Restart()
         {
             Enemy.All.Clear(); Tower.All.Clear(); BuffMachine.ResetAll();
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex >= 0 ? SceneManager.GetActiveScene().name : "PokerTD");
+            SceneFader.Load(SceneManager.GetActiveScene().buildIndex >= 0 ? SceneManager.GetActiveScene().name : "PokerTD");   // dissolve transition
         }
 
-        /// <summary>Hovering a tower: its burst step by step (example hand: Pair), next to the pointer.</summary>
+        /// <summary>Hovering a tower: the buffs on it in the order they are applied, next to the pointer.</summary>
         void UpdateCalcPanel()
         {
             var tower = BuildManager.Instance.HoveredTower;
@@ -216,7 +228,7 @@ namespace PokerTD.UI
             if (calcPanel.gameObject.activeSelf) calcPanel.gameObject.SetActive(false);   // old panel: replaced by the shared tooltip
             if (!show) { if (calcShown) { UiKit.HideTip(); calcShown = false; } return; }
             // the same tooltip as the build cards (UiKit), Wong 2026-11-24
-            UiKit.ShowTip(DamageCalc.Explain(tower, HandType.Pair), Pointer.current.position.ReadValue());
+            UiKit.ShowTip(DamageCalc.Explain(tower), Pointer.current.position.ReadValue());
             calcShown = true;
         }
 

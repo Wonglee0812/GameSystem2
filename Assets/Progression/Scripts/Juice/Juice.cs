@@ -363,7 +363,7 @@ namespace PokerTD
                     if (I == null || card == null) return;
                     I.Emit(I.dust, rest + Vector3.up * 0.1f, new Color(0.8f, 0.75f, 0.65f, 0.8f), 8, 1.6f);
                     Shake(0.04f);
-                    Hint(card.transform, "ADD A POKER CARD");
+                    Hint(card.transform, Loc.T("hint.addcard", "ADD A POKER CARD"));
                     card.transform.DOScale(1.06f, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(card.gameObject);
                 });
                 return;
@@ -412,7 +412,7 @@ namespace PokerTD
             go.transform.SetParent(card, false);
             go.transform.localPosition = new Vector3(0f, -1.25f, -0.01f);   // under the card (card space: y = up on the card)
             var t = go.AddComponent<TextMeshPro>();
-            UiKit.SetFont(t, UiKit.Number);
+            UiKit.SetFont(t, UiKit.ForLanguage(UiKit.Number));
             t.text = text;
             t.fontSize = 3.6f;
             t.color = new Color(1f, 0.85f, 0.3f);
@@ -430,9 +430,9 @@ namespace PokerTD
             // wave over: the camera glides back to its start view (Wong, 2026-11-24)
             if (from == TDGame.Phase.Wave && cam != null) { var pan = cam.GetComponent<CameraDragPan>(); if (pan != null) pan.ResetView(); }
             if (!On(banners) || banner == null) return;
-            if (to == TDGame.Phase.Wave) ShowBanner($"WAVE {g.WaveInAnte}", new Color(1f, 0.85f, 0.3f));
-            else if (from == TDGame.Phase.Wave && to == TDGame.Phase.Shop) ShowBanner("WAVE CLEARED!", new Color(0.45f, 0.95f, 0.5f));
-            else if (to == TDGame.Phase.Deploy && from == TDGame.Phase.Shop && g.Ante != lastAnte) ShowBanner($"LEVEL {g.Ante}", new Color(1f, 0.6f, 0.25f));
+            if (to == TDGame.Phase.Wave) ShowBanner(Loc.T("banner.wave", "WAVE {0}", g.WaveInAnte), new Color(1f, 0.85f, 0.3f));
+            else if (from == TDGame.Phase.Wave && to == TDGame.Phase.Shop) ShowBanner(Loc.T("banner.cleared", "WAVE CLEARED!"), new Color(0.45f, 0.95f, 0.5f));
+            else if (to == TDGame.Phase.Deploy && from == TDGame.Phase.Shop && g.Ante != lastAnte) ShowBanner(Loc.T("banner.level", "LEVEL {0}", g.Ante), new Color(1f, 0.6f, 0.25f));
         }
 
         void BaseHit(int lost)

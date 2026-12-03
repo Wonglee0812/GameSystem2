@@ -7,7 +7,7 @@ namespace BrickPanic
     /// steers with simple steering behaviours (Reynolds, 1999) and panics; panic spreads between people
     /// (Helbing et al., 2000). When hit hard the person tumbles like a stiff toy figure and gets up again if alive.</summary>
     [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
-    public class Person : MonoBehaviour
+    public partial class Person : MonoBehaviour
     {
         public enum State { Idle, Panic, Tumble, Dead }
         /// <summary>Person types (Wong, 2026-11-24). The type is rolled at random when the player places a person;
@@ -108,7 +108,7 @@ namespace BrickPanic
         public static System.Action<Person> TypeSet;
         public bool Alive => Current != State.Dead;
         public float PanicLevel { get; private set; }
-        public Vector3 Velocity => body.linearVelocity;
+        public Vector3 Velocity => Ragdolled ? HipsVelocity : body.linearVelocity;
 
         // personal traits, rolled once (this is what makes people different)
         float bravery, speedFactor, recklessness, herdiness, noiseSeed;
@@ -146,6 +146,7 @@ namespace BrickPanic
                 var skin = skins[Random.Range(0, skins.Length)];
                 foreach (var r in renderers) r.sharedMaterial = skin;
             }
+            BuildRagdoll();
         }
 
         /// <summary>Gives this person a type. Kid: small, light, fast and reckless, easy to knock over.
@@ -154,6 +155,7 @@ namespace BrickPanic
         public void SetType(Kind kind)
         {
             Type = kind;
+            SetSearchRadius(kind);
             switch (kind)
             {
                 case Kind.Kid:
@@ -209,7 +211,14 @@ namespace BrickPanic
 
         void FixedUpdate()
         {
-            if (Current == State.Dead) return;
+            if (Current == State.Dead) { if (Ragdolled) FollowHips(); return; }
+            if (Current == State.Tumble && Ragdolled)
+            {
+                FollowHips();
+                bool slow = HipsVelocity.sqrMagnitude < getUpSpeed * getUpSpeed;
+                if (Time.time > tumbleUntil && (slow || Time.time > tumbleUntil + maxExtraDownTime)) TryGetUp();
+                return;
+            }
             if (Current == State.Tumble)
             {
                 if (Time.time > tumbleUntil && body.linearVelocity.sqrMagnitude < 0.5f) GetUp();
@@ -221,6 +230,8 @@ namespace BrickPanic
                 nextThink = Time.time + thinkEvery * Random.Range(0.8f, 1.2f);
                 Think();
             }
+            if (SeatedIn != null) { FollowTurret(); return; }   // inside a turret: no walking
+            if (Ragdolled || body.isKinematic) return;   // Think() may have knocked the person over (stumble)
             Move();
         }
 
@@ -323,14 +334,24 @@ namespace BrickPanic
                 }
                 desiredSpeed = Mathf.Lerp(walkSpeed, runSpeed, PanicLevel) * speedFactor;
             }
+            if (SmartActive(intensity) && SmartHasGoal(pos))
+            {
+                // smart AI: go to the best safe spot for this disaster (PersonAI.cs)
+                dir = SmartSteer(pos, flee);
+                desiredSpeed = AtSafeSpot ? 0f : Mathf.Lerp(walkSpeed * 1.5f, runSpeed, PanicLevel) * speedFactor;
+                if (AtSafeSpot) dir += sep * 0.3f;   // make room, but stay
+            }
+            else if (!SmartActive(intensity) && (HasSafeTarget || OperatingTurret != null)) DropSafeTarget();
             dir += sep * separationWeight;
             dir += AvoidEdge(dir) * edgeWeight;
             dir += AvoidWalls(dir) * avoidWeight;
             dir = Flat(dir);
             desiredDir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.zero;
 
-            // losing balance on a shaking island
-            if (grounded && intensity > 0f && Random.value < stumbleChance * intensity * (1f + PanicLevel) * thinkEvery)
+            // losing balance on a shaking island: only in an earthquake (Wong, 2026-11-25: people fell for no reason in other disasters)
+            bool shaking = SafetyMap.Get().Current == SafetyMap.Mode.Quake;
+            float crouch = AtSafeSpot && SafetyMap.Instance != null && SafetyMap.Instance.Current == SafetyMap.Mode.Quake ? 0.3f : 1f;   // drop and cover
+            if (shaking && SeatedIn == null && grounded && intensity > 0f && Random.value < stumbleChance * crouch * intensity * (1f + PanicLevel) * thinkEvery)
                 Tumble(1.5f);
         }
 
@@ -370,6 +391,18 @@ namespace BrickPanic
         {
             grounded = Physics.SphereCast(transform.position + Vector3.up * 0.5f, 0.25f, Vector3.down, out var hit, 0.35f, BrickGrid.QueryMask, QueryTriggerInteraction.Ignore);
             groundBody = grounded ? hit.rigidbody : null;
+            if (grounded || Mathf.Abs(body.linearVelocity.y) > 0.3f) return;
+            // resting on a stud edge or a brick corner that the sphere cast misses: without this the person stood still
+            // forever (no ground = no walking force), Wong 2026-11-25
+            int n = Physics.OverlapSphereNonAlloc(transform.position + Vector3.up * 0.1f, 0.4f, hits, BrickGrid.QueryMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = hits[i];
+                if (c.attachedRigidbody == body || Of(c) != null) continue;
+                grounded = true;
+                groundBody = c.attachedRigidbody;
+                return;
+            }
         }
 
         Vector3 GroundVelocity() => groundBody != null && groundBody != body ? groundBody.GetPointVelocity(transform.position) : Vector3.zero;
@@ -467,7 +500,8 @@ namespace BrickPanic
         {
             if (Current == State.Dead) return;
             Tumble(1.2f);
-            body.AddForce(push, ForceMode.VelocityChange);
+            if (Ragdolled) PushParts(push);
+            else body.AddForce(push, ForceMode.VelocityChange);
         }
 
         public static int Fainted;
@@ -483,12 +517,22 @@ namespace BrickPanic
             if (burnTime >= limit) Die("fire");
         }
 
+        /// <summary>Water from a tank: the burn time starts again from zero.</summary>
+        public void Extinguish() { burnTime = 0f; }
+
         /// <summary>Fall over like a stiff toy figure.</summary>
         public void Tumble(float strength)
         {
             if (Current == State.Dead) return;
             Current = State.Tumble;
             PanicLevel = 1f;
+            if (useRagdoll && parts != null && parts.Length > 0)
+            {
+                GoRagdoll();
+                SpinParts(strength);
+                tumbleUntil = Time.time + tumbleTime * Random.Range(0.7f, 1.3f);
+                return;
+            }
             body.constraints = RigidbodyConstraints.None;
             if (anim != null) anim.enabled = false;
             body.AddTorque(Random.onUnitSphere * 4f * strength, ForceMode.VelocityChange);
@@ -509,9 +553,12 @@ namespace BrickPanic
         public void Die(string cause)
         {
             if (Current == State.Dead) return;
+            ExitTurret();
+            SetHidden(false);
             Causes.TryGetValue(cause, out int n);
             Causes[cause] = n + 1;
-            if (Current != State.Tumble)
+            if (useRagdoll && parts != null && parts.Length > 0) GoRagdoll();
+            else if (Current != State.Tumble)
             {
                 body.constraints = RigidbodyConstraints.None;
                 if (anim != null) anim.enabled = false;

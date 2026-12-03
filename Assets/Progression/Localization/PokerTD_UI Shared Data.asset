@@ -1,0 +1,832 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: PokerTD_UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: PokerTD_UI
+  m_TableCollectionNameGuidString: e37d0fd108e4e534eb534b6b5f012479
+  m_Entries:
+  - m_Id: 3010854912
+    m_Key: machine.M01
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103129600
+    m_Key: machine.M02
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323904
+    m_Key: machine.M03
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323905
+    m_Key: machine.M04
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323906
+    m_Key: machine.M05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323907
+    m_Key: machine.M06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323908
+    m_Key: machine.M07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323909
+    m_Key: machine.M08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323910
+    m_Key: machine.M09
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323911
+    m_Key: machine.M10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323912
+    m_Key: machine.M11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323913
+    m_Key: machine.M12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323914
+    m_Key: machine.M13
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323915
+    m_Key: machine.M14
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323916
+    m_Key: machine.M15
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323917
+    m_Key: machine.M16
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323918
+    m_Key: machine.M17
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323919
+    m_Key: machine.M18
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323920
+    m_Key: machine.M19
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323921
+    m_Key: machine.M20
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323922
+    m_Key: machine.M21
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323923
+    m_Key: machine.M22
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323924
+    m_Key: machine.M23
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323925
+    m_Key: machine.M24
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323926
+    m_Key: machine.M25
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323927
+    m_Key: machine.M26
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518208
+    m_Key: machine.M27
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518209
+    m_Key: machine.M28
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518210
+    m_Key: now.SuitMult
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518211
+    m_Key: now.PairMult
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518212
+    m_Key: now.Vault
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518213
+    m_Key: now.Snowball
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518214
+    m_Key: now.HandFurnace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518215
+    m_Key: now.Overclock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518216
+    m_Key: now.Echo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518218
+    m_Key: now.Mirror
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518219
+    m_Key: now.RoyalEngine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518220
+    m_Key: now.LastStand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518221
+    m_Key: now.ShredderEngine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518222
+    m_Key: now.Reaper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518224
+    m_Key: now.LevelPress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518225
+    m_Key: now.Alchemist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518226
+    m_Key: now.Garrison
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518227
+    m_Key: now.Stencil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518228
+    m_Key: now.OpenHand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518229
+    m_Key: now.SuitField
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518230
+    m_Key: tip.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518232
+    m_Key: tip.machine.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518233
+    m_Key: tip.machine.stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518234
+    m_Key: tip.shop.machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518235
+    m_Key: tip.shop.title.machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518236
+    m_Key: tip.shop.nogold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518237
+    m_Key: tip.shop.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518238
+    m_Key: tip.shop.itemsfull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518239
+    m_Key: tip.shop.item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518240
+    m_Key: tip.shop.handlevel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518241
+    m_Key: tip.shop.towerslot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518242
+    m_Key: tip.shop.machineslot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518243
+    m_Key: tip.shop.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518244
+    m_Key: tip.shop.permanent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518245
+    m_Key: title.handlevel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518246
+    m_Key: title.towerslot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518247
+    m_Key: title.machineslot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518248
+    m_Key: title.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518255
+    m_Key: upgrade.U05
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518256
+    m_Key: upgrade.U06
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518257
+    m_Key: upgrade.U07
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518258
+    m_Key: upgrade.U08
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518259
+    m_Key: upgrade.U09
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518260
+    m_Key: upgrade.U10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518277
+    m_Key: item.block.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518278
+    m_Key: item.block.gameover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518279
+    m_Key: item.block.rareticket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518280
+    m_Key: item.block.uncommonticket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518281
+    m_Key: item.block.board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518282
+    m_Key: item.block.deploy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518283
+    m_Key: item.block.select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518284
+    m_Key: item.block.noenemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518285
+    m_Key: item.block.nomarked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518286
+    m_Key: item.pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518288
+    m_Key: tower.limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518289
+    m_Key: tower.nocard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518290
+    m_Key: tower.nobuff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518291
+    m_Key: tower.order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518292
+    m_Key: tower.nothing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518293
+    m_Key: tower.copies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518294
+    m_Key: combo.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518295
+    m_Key: combo.base
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518296
+    m_Key: combo.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518297
+    m_Key: combo.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4347953283072
+    m_Key: suit.one.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809024
+    m_Key: suit.one.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809025
+    m_Key: suit.one.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809026
+    m_Key: suit.one.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809027
+    m_Key: suit.name.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809028
+    m_Key: suit.name.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809029
+    m_Key: suit.name.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809030
+    m_Key: suit.name.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809031
+    m_Key: suit.rolled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809032
+    m_Key: hand.random
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809033
+    m_Key: rarity.Common
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809034
+    m_Key: rarity.Uncommon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809035
+    m_Key: rarity.Rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809036
+    m_Key: rarity.Legendary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809037
+    m_Key: now.RingAmp.ring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809038
+    m_Key: now.RingAmp.free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003328
+    m_Key: now.Scavenger.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003329
+    m_Key: now.Scavenger.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003330
+    m_Key: item.Slow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003331
+    m_Key: item.ExtraDiscard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003332
+    m_Key: item.BurstMarked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003333
+    m_Key: item.Freeze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003334
+    m_Key: item.HandLevel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003335
+    m_Key: item.TowerSlot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003336
+    m_Key: item.MachineSlot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003337
+    m_Key: item.Shredder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003338
+    m_Key: item.HeartDye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003339
+    m_Key: item.DiamondDye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003340
+    m_Key: item.ClubDye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003341
+    m_Key: item.SpadeDye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003342
+    m_Key: item.RankUp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003343
+    m_Key: item.RankDown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003344
+    m_Key: item.RareTicket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003345
+    m_Key: item.UncommonTicket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003346
+    m_Key: item.pick.short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003347
+    m_Key: tower.build.path
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003348
+    m_Key: tower.build.grass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003349
+    m_Key: ui.settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003350
+    m_Key: ui.settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003351
+    m_Key: ui.restart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003352
+    m_Key: ui.mainmenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003353
+    m_Key: ui.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003354
+    m_Key: ui.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003355
+    m_Key: ui.deck.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003356
+    m_Key: ui.hands.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111739995029504
+    m_Key: hud.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692800
+    m_Key: hud.wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692801
+    m_Key: hud.economy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692802
+    m_Key: hud.health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692803
+    m_Key: hud.lives
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692804
+    m_Key: hud.build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692805
+    m_Key: hud.towers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692806
+    m_Key: hud.machines
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692807
+    m_Key: hud.hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692808
+    m_Key: hud.discards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692809
+    m_Key: hud.deck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692810
+    m_Key: hud.items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692811
+    m_Key: hud.combos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692812
+    m_Key: hud.combos.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692813
+    m_Key: hint.pickhand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692814
+    m_Key: hint.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692815
+    m_Key: hint.needcard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692816
+    m_Key: hint.wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692817
+    m_Key: hint.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692818
+    m_Key: hint.gameover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692819
+    m_Key: hint.addcard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692820
+    m_Key: combo.pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692821
+    m_Key: combo.oncount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692822
+    m_Key: combo.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692823
+    m_Key: combo.lockedtag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692824
+    m_Key: combo.best
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692825
+    m_Key: combo.atonce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692826
+    m_Key: banner.wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692827
+    m_Key: banner.cleared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692828
+    m_Key: banner.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692829
+    m_Key: btn.startwave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692830
+    m_Key: btn.discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692831
+    m_Key: btn.sortrank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692832
+    m_Key: btn.sortsuit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692833
+    m_Key: card.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692834
+    m_Key: card.free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692835
+    m_Key: shop.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692836
+    m_Key: shop.machines
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692837
+    m_Key: shop.items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692838
+    m_Key: shop.upgrades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692839
+    m_Key: shop.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692840
+    m_Key: shop.reroll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692841
+    m_Key: gameover.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692842
+    m_Key: gameover.reached
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692843
+    m_Key: gameover.press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692844
+    m_Key: deck.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692845
+    m_Key: deck.grey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692846
+    m_Key: deck.aces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692847
+    m_Key: deck.faces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692848
+    m_Key: deck.numbers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692849
+    m_Key: hands.sub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692850
+    m_Key: hands.col.hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692851
+    m_Key: hands.col.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692852
+    m_Key: hands.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692853
+    m_Key: hands.best
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692854
+    m_Key: hands.info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692855
+    m_Key: float.frozen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692856
+    m_Key: float.boom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692857
+    m_Key: float.gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692858
+    m_Key: float.backtohand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692859
+    m_Key: float.item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692860
+    m_Key: float.levelup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692861
+    m_Key: float.madness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692862
+    m_Key: float.overclock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692863
+    m_Key: menu.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692864
+    m_Key: ui.version.suffix
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 8757240167719764075
+  references:
+    version: 2
+    RefIds:
+    - rid: 8757240167719764075
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1795683852747

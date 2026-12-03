@@ -35,7 +35,7 @@ namespace PokerTD
         public void Freeze(float seconds)
         {
             freezeTime = Mathf.Max(freezeTime, seconds);
-            FloatText.Show("Frozen", transform.position + Vector3.up * 2f, new Color(0.6f, 0.9f, 1f));
+            FloatText.Show(global::PokerTD.UI.Loc.T("float.frozen", "Frozen"), transform.position + Vector3.up * 2f, new Color(0.6f, 0.9f, 1f));
         }
         Transform head;
         Transform barFill;
@@ -155,11 +155,12 @@ namespace PokerTD
         {
             Juice.EnemyDied(this);
             TDGame.Instance.AddGold(Type.gold);
+            TDGame.Instance.EnemyKilled(transform.position);   // Reaper counts kills near it
             if (Type.stunRadius > 0f)
             {
                 foreach (var t in Tower.All)
                     if (Vector3.Distance(t.transform.position, transform.position) <= Type.stunRadius) t.Stun(Type.stunSeconds);
-                FloatText.Show("BOOM! towers stunned", transform.position + Vector3.up * 2f, new Color(1f, 0.5f, 0.2f));
+                FloatText.Show(global::PokerTD.UI.Loc.T("float.boom", "BOOM! towers stunned"), transform.position + Vector3.up * 2f, new Color(1f, 0.5f, 0.2f));
             }
             Remove();
         }

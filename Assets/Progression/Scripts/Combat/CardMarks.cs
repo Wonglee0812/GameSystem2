@@ -68,6 +68,8 @@ namespace PokerTD
             enemy.TakeDamage(card.Value);              // the hit itself
             if (enemy == null || enemy.Health <= 0f) return;
             if (Time.time < lockedUntil) return;       // burst still playing: no new marks
+            int field = TDGame.FieldSuit(transform.position);
+            if (field >= 0) card = new Card(card.rank, (Suit)field);   // Suit Field: ring 1 marks become its suit
             if (cards.Contains(card))
             {
                 if (config.sameCardResetsTimer) timer = config.WaitAfter(cards.Count);   // old rule
@@ -88,6 +90,7 @@ namespace PokerTD
         void Update()
         {
             if (cards.Count == 0) return;
+            SuitField();
             timer -= Time.deltaTime;
             float full = TDGame.Instance.config.WaitAfter(cards.Count);
             timerBar.localScale = new Vector3(1.14f * Mathf.Clamp01(timer / full), 0.05f, 1f);
@@ -95,13 +98,30 @@ namespace PokerTD
             if (timer <= 0f) Burst();
         }
 
+        /// <summary>Suit Field (M27): while the enemy is in ring 1 of a Suit Field, all its marks become that suit.
+        /// Two marks that become the same card count once (an enemy still needs 5 different cards).</summary>
+        void SuitField()
+        {
+            int field = TDGame.FieldSuit(transform.position);
+            if (field < 0) return;
+            bool changed = false;
+            for (int i = cards.Count - 1; i >= 0; i--)
+            {
+                if ((int)cards[i].suit == field) continue;
+                var now = new Card(cards[i].rank, (Suit)field);
+                if (cards.Contains(now)) cards.RemoveAt(i);
+                else cards[i] = now;
+                changed = true;
+            }
+            if (changed) Refresh();
+        }
+
         /// <summary>Bursts the marks now (Detonate item). Does nothing without marks.</summary>
         public void BurstNow() { if (cards.Count > 0) Burst(); }
 
         void Burst()
         {
-            var hand = HandEvaluator.Evaluate(cards);
-            var result = DamageCalc.Burst(hand, lastTower);
+            var result = DamageCalc.Burst(cards, lastTower);
             if (!Juice.Burst(transform.position, result, cards))   // juice shows chips x mult itself
                 FloatText.Show($"{HandEvaluator.Name(result.hand)}\n<size=80%>{result.damage:#,0}</size>",
                                transform.position + Vector3.up * 2.4f, HandColor(result.hand));

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c38fa86668391b44aae9e2e67d85eb0, type: 3}
+  m_Name: GAD_WaterGun
+  m_EditorClassIdentifier: BrickPanic::BrickPanic.GadgetDef
+  kind: 6
+  displayName: Water Gun
+  cardName: Water
+  description: Turret. Needs a person (not a kid). Cools lava bombs into stone and
+    meteors (no fire), puts out fire in range. A roof above it blocks the shot. Click
+    it in a disaster to steer.
+  shape: {fileID: 11400000, guid: 10cad17bc1afc994684a463733934b3f, type: 2}
+  material: {fileID: 11400000, guid: dc22948c37173d84d9423a09d6a7ceba, type: 2}
+  tint: {r: 0.9, g: 0.92, b: 0.95, a: 1}
+  price: 8
+  heightScale: 1
+  effectMaterial: {fileID: 0}
+  effectMeshes:
+  - {fileID: -308532302104690636, guid: d3598c1a97ac0d444b23d6643295afe3, type: 3}
+  - {fileID: 2769947664451964511, guid: 0dc8738882cd9574b913f7a3404c0b0a, type: 3}
+  icon: {fileID: 21300000, guid: c5c7a79915f1c654580e1b5cadf0cc79, type: 3}
+  fireInterval: 0.04
+  shotSpeed: 28
+  heatPerShot: 0.025
+  coolPerSecond: 0.3
+  range: 12
+  turnSpeed: 180

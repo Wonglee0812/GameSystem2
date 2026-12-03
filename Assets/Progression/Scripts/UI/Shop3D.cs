@@ -68,15 +68,29 @@ namespace PokerTD.UI
         void Update()
         {
             var game = TDGame.Instance;
-            if (game == null || game.Current != TDGame.Phase.Shop) return;
+            if (game == null || game.Current != TDGame.Phase.Shop)
+            {
+                // the shop turn is over: never leave a shop tooltip on the board (bug, Wong 2026-11-25)
+                if (tipShown) { UiKit.HideTip(); tipShown = false; }
+                hovered = null;
+                // bug (Wong 2026-11-25): CONTINUE stayed big in the next shop turn, because the shop stopped
+                // updating while the button was still hovered. Put the hovered button back to its size.
+                if (hoveredButton != null)
+                {
+                    hoveredButton.DOKill();
+                    hoveredButton.localScale = Vector3.one;
+                    hoveredButton = null;
+                }
+                return;
+            }
             bool moving = BoardTransition.Instance != null && BoardTransition.Instance.Busy;
 
             Fill(machineSlots, OfferKind.Machine, game, moving);
             Fill(itemSlots, OfferKind.Item, game, moving);
             Fill(upgradeSlots, null, game, moving);
             UpdatePrices(game);
-            if (rerollLabel != null) rerollLabel.text = $"REROLL  <color=#{(game.Gold >= game.RerollCost ? "FFC640" : "FF6050")}>${game.RerollCost}</color>";
-            if (moving) { Hover(null, null); return; }
+            if (rerollLabel != null) rerollLabel.text = Loc.T("shop.reroll", "REROLL") + $"  <color=#{(game.Gold >= game.RerollCost ? "FFC640" : "FF6050")}>${game.RerollCost}</color>";
+            if (moving) { Hover(null, null); if (tipShown) { UiKit.HideTip(); tipShown = false; } return; }
             Pointer(game);
         }
 
@@ -136,7 +150,13 @@ namespace PokerTD.UI
                 v.box = v.root.gameObject.AddComponent<BoxCollider>();
                 v.box.center = new Vector3(0f, pedestalTop * 0.5f + 1.1f, 0f);
                 v.box.size = new Vector3(1.8f, pedestalTop + 2.4f, 1.8f);
-                v.name = Label(v.root, offer.machine.name.ToUpper(), new Vector3(0f, 0.02f, -1.35f), 3.2f, UiKit.Cream);
+                v.name = Label(v.root, offer.machine.DisplayName.ToUpper(), new Vector3(0f, 0.02f, -1.35f), 3.2f, UiKit.Cream);
+                v.name.enableAutoSizing = true; v.name.fontSizeMin = 2f; v.name.fontSizeMax = 3.2f;
+                v.name.rectTransform.sizeDelta = new Vector2(3.2f, 0.8f);
+                // rarity under the name, in the rarity colour (Common blue, Uncommon green, Rare red)
+                var tag = Label(v.root, offer.machine.rarity.ToString().ToUpper(), new Vector3(0f, 0.02f, -0.95f), 2.4f, Color.white);
+                tag.text = $"<color={TDConfig.BuffType.RarityHex(offer.machine.rarity)}>{Loc.T("rarity." + offer.machine.rarity, offer.machine.rarity.ToString()).ToUpper()}</color>";
+                UiKit.SetFont(tag, UiKit.ForLanguage(UiKit.Number), 0.2f);
                 v.price = Label(v.root, "", new Vector3(0f, 0.02f, -1.95f), 4.2f, UiKit.Gold);
             }
             else
@@ -194,7 +214,7 @@ namespace PokerTD.UI
                 case OfferKind.HandLevel: return UiKit.Sprite("BuildCards/Upgrade_Hand");
                 case OfferKind.TowerSlot: return UiKit.Sprite("BuildCards/Upgrade_TowerSlot");
                 case OfferKind.MachineSlot: return UiKit.Sprite("BuildCards/Upgrade_MachineSlot");
-                default: return UiKit.Sprite("BuildCards/Upgrade_Unlock");
+                default: return UiKit.Sprite("BuildCards/Upgrade_Unlock");   // Unlock and the new shop upgrades share this face
             }
         }
 
@@ -206,7 +226,9 @@ namespace PokerTD.UI
                 case OfferKind.Item: return o.item.name.ToUpper();
                 case OfferKind.HandLevel: return HandEvaluator.Name(o.hand).ToUpper() + " +1";
                 case OfferKind.Unlock: return HandEvaluator.Name(o.hand).ToUpper();
-                default: return null;
+                case OfferKind.TowerSlot:
+                case OfferKind.MachineSlot: return null;
+                default: return o.Title.ToUpper();   // shop upgrades (Stalls, Reroll Discount, Lucky Charm, Fair Odds)
             }
         }
 
@@ -306,7 +328,9 @@ namespace PokerTD.UI
             Leave(v, true);
             Juice.Shake(0.06f);
             FloatText.Show($"-${v.offer.Cost(game)}", v.root.position + Vector3.up * 2f, UiKit.Gold);
-            if (tipShown) { UiKit.HideTip(); tipShown = false; }
+            // UiKit.HideTip is ignored in the frame the tip was shown, so keep tipShown on:
+            // the next frame finds no offer under the pointer and hides it (bug: the tip stayed, Wong 2026-11-25)
+            UiKit.HideTip();
         }
 
         static void Deny(Transform t)
@@ -330,23 +354,26 @@ namespace PokerTD.UI
             string body;
             switch (o.kind)
             {
-                case OfferKind.Machine: body = $"Buff machine: {o.machine.Short} for the towers in its rings. Goes to your stock; place it on the board."; break;
-                case OfferKind.Item: body = o.item.description + ". One use."; break;
+                case OfferKind.Machine:
+                    return DamageCalc.MachineTip(o.machine, $"<color=#FFC640>${cost}</color>  <color=#BBBBBB>{Loc.T("tip.shop.machine", "Buff machine for the towers in its rings. Goes to your stock; place it on the board.")}</color>" +
+                        (game.Gold < cost ? $"\n<color=#FF7060>{Loc.T("tip.shop.nogold", "Not enough gold.")}</color>" : $"\n<color=#BBBBBB>{Loc.T("tip.shop.buy", "Click to buy.")}</color>"));
+                case OfferKind.Item: body = Loc.T("tip.shop.item", "{0}. One use.", o.item.Description); break;
                 case OfferKind.HandLevel:
                     int lvl = game.Level(o.hand);
-                    body = $"{HandEvaluator.Name(o.hand)}: level {lvl} -> {lvl + 1}. More chips for this hand."; break;
-                case OfferKind.TowerSlot: body = "One more tower on the map at the same time."; break;
-                case OfferKind.MachineSlot: body = "One more buff machine on the map at the same time."; break;
-                default: body = $"{HandEvaluator.Name(o.hand)} counts as itself, not as High Card."; break;
+                    body = Loc.T("tip.shop.handlevel", "{0}: level {1} -> {2}. More chips for this hand.", HandEvaluator.Name(o.hand), lvl, lvl + 1); break;
+                case OfferKind.TowerSlot: body = Loc.T("tip.shop.towerslot", "One more tower on the map at the same time."); break;
+                case OfferKind.MachineSlot: body = Loc.T("tip.shop.machineslot", "One more buff machine on the map at the same time."); break;
+                case OfferKind.Unlock: body = Loc.T("tip.shop.unlock", "{0} counts as itself, not as High Card.", HandEvaluator.Name(o.hand)); break;
+                default: body = o.UpgradeText(game) + " " + Loc.T("tip.shop.permanent", "Permanent shop upgrade."); break;
             }
             string why = "";
-            if (game.Gold < cost) why = "\n<color=#FF7060>Not enough gold.</color>";
-            else if (o.kind == OfferKind.Item && game.ItemSlotsFull) why = "\n<color=#FF7060>Item slots are full.</color>";
-            else why = "\n<color=#BBBBBB>Click to buy.</color>";
+            if (game.Gold < cost) why = $"\n<color=#FF7060>{Loc.T("tip.shop.nogold", "Not enough gold.")}</color>";
+            else if (o.kind == OfferKind.Item && game.ItemSlotsFull) why = $"\n<color=#FF7060>{Loc.T("tip.shop.itemsfull", "Item slots are full.")}</color>";
+            else why = $"\n<color=#BBBBBB>{Loc.T("tip.shop.buy", "Click to buy.")}</color>";
             return head + body + why + "</size>";
         }
 
         static string Title(ShopOffer o) =>
-            o.kind == OfferKind.Machine ? o.machine.name.ToUpper() + " MACHINE" : o.Title.ToUpper();
+            o.kind == OfferKind.Machine ? Loc.T("tip.shop.title.machine", "{0} MACHINE", o.machine.DisplayName.ToUpper()) : o.Title.ToUpper();
     }
 }

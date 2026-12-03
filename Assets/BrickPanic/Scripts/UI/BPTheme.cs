@@ -48,6 +48,8 @@ namespace BrickPanic
         public Sprite volcano;
         public Sprite tornado;
         public Sprite lightning;
+        [Tooltip("Meteor shower icon (Art/UI/Icons/disaster_meteor.png).")]
+        public Sprite meteor;
 
         [Header("Colours")]
         [Tooltip("Card faces and light text. Default warm white.")]
@@ -72,6 +74,8 @@ namespace BrickPanic
         public Color tsunamiColor = new Color(0.25f, 0.7f, 1f);
         public Color volcanoColor = new Color(1f, 0.32f, 0.2f);
         public Color tornadoColor = new Color(0.55f, 0.62f, 0.7f);
+        [Tooltip("Meteor shower colour.")]
+        public Color meteorColor = new Color(1f, 0.42f, 0.28f);
         public Color lightningColor = new Color(0.62f, 0.45f, 1f);
     }
 }

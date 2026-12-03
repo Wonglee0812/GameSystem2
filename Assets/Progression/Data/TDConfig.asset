@@ -150,30 +150,265 @@ MonoBehaviour:
     color: {r: 0.6, g: 0.25, b: 0.6, a: 1}
     onPath: 1
   buffs:
-  - kind: 0
-    name: +Chips
+  - id: M01
+    kind: 0
+    name: Chip Press
+    rarity: 0
     value: 50
+    value2: 0
+    param: -1
     cost: 6
     color: {r: 0.3, g: 0.55, b: 1, a: 1}
-  - kind: 1
-    name: +%Chips
+  - id: M03
+    kind: 1
+    name: Chip Booster
+    rarity: 0
     value: 0.25
+    value2: 0
+    param: -1
     cost: 7
     color: {r: 0.3, g: 0.85, b: 0.9, a: 1}
-  - kind: 2
-    name: +Mult
+  - id: M02
+    kind: 2
+    name: Mult Coil
+    rarity: 0
     value: 4
+    value2: 0
+    param: -1
     cost: 6
     color: {r: 1, g: 0.35, b: 0.3, a: 1}
-  - kind: 3
-    name: xMult
+  - id: M10
+    kind: 3
+    name: xMult Core
+    rarity: 1
     value: 1.5
+    value2: 0
+    param: -1
     cost: 9
     color: {r: 0.95, g: 0.3, b: 0.75, a: 1}
+  - id: M04
+    kind: 4
+    name: Heart Lens
+    rarity: 0
+    value: 3
+    value2: 0
+    param: 1
+    cost: 5
+    color: {r: 0.95, g: 0.3, b: 0.4, a: 1}
+  - id: M05
+    kind: 4
+    name: Diamond Lens
+    rarity: 0
+    value: 3
+    value2: 0
+    param: 2
+    cost: 5
+    color: {r: 1, g: 0.6, b: 0.25, a: 1}
+  - id: M06
+    kind: 4
+    name: Club Lens
+    rarity: 0
+    value: 3
+    value2: 0
+    param: 3
+    cost: 5
+    color: {r: 0.35, g: 0.75, b: 0.4, a: 1}
+  - id: M07
+    kind: 4
+    name: Spade Lens
+    rarity: 0
+    value: 3
+    value2: 0
+    param: 0
+    cost: 5
+    color: {r: 0.55, g: 0.55, b: 0.8, a: 1}
+  - id: M08
+    kind: 5
+    name: Twin Coil
+    rarity: 0
+    value: 8
+    value2: 0
+    param: -1
+    cost: 5
+    color: {r: 1, g: 0.5, b: 0.6, a: 1}
+  - id: M09
+    kind: 6
+    name: Vault
+    rarity: 0
+    value: 2
+    value2: 0
+    param: -1
+    cost: 5
+    color: {r: 0.45, g: 0.85, b: 0.45, a: 1}
+  - id: M11
+    kind: 7
+    name: Snowball
+    rarity: 1
+    value: 2
+    value2: 0
+    param: -1
+    cost: 7
+    color: {r: 0.75, g: 0.9, b: 1, a: 1}
+  - id: M12
+    kind: 8
+    name: Hand Furnace
+    rarity: 1
+    value: 2
+    value2: 0
+    param: -1
+    cost: 7
+    color: {r: 1, g: 0.45, b: 0.15, a: 1}
+  - id: M13
+    kind: 9
+    name: Overclock
+    rarity: 1
+    value: 15
+    value2: 6
+    param: -1
+    cost: 7
+    color: {r: 1, g: 0.22, b: 0.22, a: 1}
+  - id: M14
+    kind: 10
+    name: Echo
+    rarity: 1
+    value: 2
+    value2: 0
+    param: -1
+    cost: 7
+    color: {r: 0.6, g: 0.5, b: 1, a: 1}
+  - id: M15
+    kind: 11
+    name: Ring Amp
+    rarity: 1
+    value: 2
+    value2: 0
+    param: -1
+    cost: 7
+    color: {r: 0.95, g: 0.55, b: 0.95, a: 1}
+  - id: M16
+    kind: 12
+    name: Mirror
+    rarity: 2
+    value: 1
+    value2: 0
+    param: -1
+    cost: 9
+    color: {r: 0.85, g: 0.95, b: 1, a: 1}
+  - id: M17
+    kind: 13
+    name: Royal Engine
+    rarity: 2
+    value: 1.25
+    value2: 0
+    param: -1
+    cost: 9
+    color: {r: 0.95, g: 0.75, b: 0.2, a: 1}
+  - id: M18
+    kind: 14
+    name: Last Stand
+    rarity: 1
+    value: 0.25
+    value2: 0
+    param: -1
+    cost: 7
+    color: {r: 0.8, g: 0.15, b: 0.2, a: 1}
+  - id: M19
+    kind: 15
+    name: Shredder Engine
+    rarity: 2
+    value: 0.5
+    value2: 0
+    param: -1
+    cost: 9
+    color: {r: 0.65, g: 0.65, b: 0.65, a: 1}
+  - id: M20
+    kind: 16
+    name: Madness Core
+    rarity: 1
+    value: 0.5
+    value2: 0
+    param: -1
+    cost: 7
+    color: {r: 0.7, g: 0.2, b: 0.9, a: 1}
+  - id: M21
+    kind: 17
+    name: Scavenger
+    rarity: 2
+    value: 1
+    value2: 5
+    param: -1
+    cost: 9
+    color: {r: 0.6, g: 0.75, b: 0.35, a: 1}
+  - id: M22
+    kind: 18
+    name: Level Press
+    rarity: 1
+    value: 0.25
+    value2: 0
+    param: -1
+    cost: 7
+    color: {r: 0.45, g: 0.75, b: 1, a: 1}
+  - id: M23
+    kind: 19
+    name: Alchemist
+    rarity: 1
+    value: 2
+    value2: 0
+    param: -1
+    cost: 7
+    color: {r: 0.3, g: 0.9, b: 0.75, a: 1}
+  - id: M24
+    kind: 20
+    name: Garrison
+    rarity: 0
+    value: 3
+    value2: 0
+    param: -1
+    cost: 5
+    color: {r: 0.8, g: 0.62, b: 0.45, a: 1}
+  - id: M25
+    kind: 21
+    name: Stencil
+    rarity: 1
+    value: 20
+    value2: 2
+    param: -1
+    cost: 7
+    color: {r: 0.92, g: 0.92, b: 0.92, a: 1}
+  - id: M26
+    kind: 22
+    name: Open Hand
+    rarity: 0
+    value: 10
+    value2: 0
+    param: -1
+    cost: 5
+    color: {r: 1, g: 0.75, b: 0.6, a: 1}
+  - id: M27
+    kind: 23
+    name: Suit Field
+    rarity: 2
+    value: 1
+    value2: 0
+    param: -1
+    cost: 9
+    color: {r: 0.4, g: 0.95, b: 0.95, a: 1}
+  - id: M28
+    kind: 24
+    name: Reaper
+    rarity: 1
+    value: 0.25
+    value2: 0
+    param: -1
+    cost: 7
+    color: {r: 0.45, g: 0.45, b: 0.6, a: 1}
   ringWidth: 2.5
   ringOneIsInner: 1
   startMachineLimit: 5
   shopOffers: 4
+  shopMachineOffers: 3
+  shopItemOffers: 3
+  shopUpgradeOffers: 3
   machineWeight: 40
   handLevelWeight: 25
   itemWeight: 20
@@ -195,43 +430,152 @@ MonoBehaviour:
     cost: 3
     value: 0.5
     seconds: 5
+    rarity: 0
+    weight: 0
   - kind: 1
     name: Extra discard
     description: +1 discard this turn
     cost: 2
     value: 1
     seconds: 0
+    rarity: 0
+    weight: 0
   - kind: 2
     name: Detonate
     description: burst every marked enemy now
     cost: 4
     value: 1
     seconds: 0
+    rarity: 1
+    weight: 0
   - kind: 3
     name: Freeze
     description: stop the front enemy 4s
     cost: 3
     value: 1
     seconds: 4
+    rarity: 0
+    weight: 0
   - kind: 4
     name: Hand manual
     description: +1 level to a hand you pick
     cost: 6
     value: 1
     seconds: 0
+    rarity: 1
+    weight: 0
   - kind: 5
     name: Tower permit
     description: +1 tower slot
     cost: 10
     value: 1
     seconds: 0
+    rarity: 2
+    weight: 0
   - kind: 6
     name: Machine permit
     description: +1 machine slot
     cost: 10
     value: 1
     seconds: 0
+    rarity: 2
+    weight: 0
+  - kind: 7
+    name: Shredder
+    description: destroy 1-2 selected hand cards from your deck for the rest of the
+      run
+    cost: 5
+    value: 2
+    seconds: 0
+    rarity: 1
+    weight: 0
+  - kind: 8
+    name: Heart Dye
+    description: up to 3 selected hand cards become Hearts for the rest of the run
+    cost: 4
+    value: 3
+    seconds: 0
+    rarity: 0
+    weight: 0
+  - kind: 9
+    name: Diamond Dye
+    description: up to 3 selected hand cards become Diamonds for the rest of the
+      run
+    cost: 4
+    value: 3
+    seconds: 0
+    rarity: 0
+    weight: 0
+  - kind: 10
+    name: Club Dye
+    description: up to 3 selected hand cards become Clubs for the rest of the run
+    cost: 4
+    value: 3
+    seconds: 0
+    rarity: 0
+    weight: 0
+  - kind: 11
+    name: Spade Dye
+    description: up to 3 selected hand cards become Spades for the rest of the run
+    cost: 4
+    value: 3
+    seconds: 0
+    rarity: 0
+    weight: 0
+  - kind: 12
+    name: Rank Up
+    description: +1 rank to up to 2 selected hand cards (A becomes 2)
+    cost: 3
+    value: 2
+    seconds: 0
+    rarity: 0
+    weight: 0
+  - kind: 13
+    name: Rank Down
+    description: -1 rank to up to 2 selected hand cards (2 becomes A)
+    cost: 3
+    value: 2
+    seconds: 0
+    rarity: 0
+    weight: 0
+  - kind: 14
+    name: Rare Ticket
+    description: your next shop roll has at least 1 Rare machine
+    cost: 6
+    value: 1
+    seconds: 0
+    rarity: 2
+    weight: 0
+  - kind: 15
+    name: Uncommon Ticket
+    description: your next shop roll has at least 1 Uncommon machine
+    cost: 4
+    value: 1
+    seconds: 0
+    rarity: 1
+    weight: 0
+  shopMachineSlots: 2
+  shopItemSlots: 2
+  shopUpgradeSlots: 1
+  shopSlotMax: 3
+  uncommonChance: 0.2
+  rareChance: 0.025
+  luckyCharmBonus: 0.02
+  fairOddsBonus: 0.05
+  stallCost: 10
+  rerollDiscountCost: 8
+  luckyCharmCost: 10
+  fairOddsCost: 8
+  stallWeight: 4
+  rerollDiscountWeight: 4
+  luckyCharmWeight: 3
+  fairOddsWeight: 3
+  rerollFloor: 1
   sellBack: 0.5
+  itemWeightCommon: 10
+  itemWeightUncommon: 5
+  itemWeightRare: 2
+  itemWeightLegendary: 0
   baseHandSize: 8
   cardsPerExtraTower: 2
   sameCardResetsTimer: 0

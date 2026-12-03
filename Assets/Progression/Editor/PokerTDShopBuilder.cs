@@ -242,7 +242,7 @@ namespace PokerTD.EditorTools
             if (sprite != null) sr.transform.localScale = Vector3.one * (6f / sprite.bounds.size.x);
             var box = b.gameObject.AddComponent<BoxCollider>();
             box.size = new Vector3(6f, 0.3f, 1.8f);
-            text = Text(b, "Label", label, Title(), 5.2f, new Color(0.98f, 0.95f, 0.88f), new Vector3(0f, 0.03f, 0.12f), new Vector2(5.6f, 1.4f));
+            text = Text(b, "Label", label, Title(), 5.2f, new Color(0.98f, 0.95f, 0.88f), new Vector3(0f, 0.03f, 0f), new Vector2(5.6f, 1.4f));   // z 0 (was 0.12): the label looked too high on the button (Wong 2026-11-25)
             text.alignment = TextAlignmentOptions.Center;
             text.sortingOrder = 3;
             return b;

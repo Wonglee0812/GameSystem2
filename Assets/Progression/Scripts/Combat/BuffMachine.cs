@@ -39,7 +39,7 @@ namespace PokerTD
             if (BoardTransition.Instance != null) go.transform.SetParent(BoardTransition.Instance.board, true);   // sinks with the board in the shop turn
             All.Add(m);
             Juice.Built(go.transform);
-            Juice.Built(go.transform, UI.UiKit.MachineFace(System.Array.IndexOf(TDGame.Instance.config.buffs, type)));
+            Juice.Built(go.transform, UI.UiKit.MachineFace(System.Array.IndexOf(TDGame.Instance.config.buffs, type.Base)));
             return m;
         }
 
@@ -72,7 +72,7 @@ namespace PokerTD
             lab.transform.SetParent(transform, false);
             lab.transform.localPosition = Vector3.up * labelY;
             label = lab.AddComponent<TextMeshPro>();
-            label.text = Type.Short.ToUpper();
+            label.text = Type.DisplayName.ToUpper();   // all machines share one model; the name tells them apart
             UI.UiKit.SetFont(label, UI.UiKit.Number, 0.2f);   // same font as the rest of the game (Wong, 2026-11-24)
             label.fontSize = 4.2f;
             label.alignment = TextAlignmentOptions.Center;
@@ -122,6 +122,20 @@ namespace PokerTD
         void Update()
         {
             if (Camera.main != null) label.transform.rotation = Camera.main.transform.rotation;
+        }
+
+        /// <summary>The machine is destroyed for good (Overclock breaks, Madness Core): it leaves the board
+        /// and burns away with the dissolve.</summary>
+        public void Break(string why)
+        {
+            foreach (var n in FindObjectsByType<BuildNode>(FindObjectsSortMode.None)) if (n.machine == this) n.machine = null;
+            All.Remove(this);
+            FloatText.Show(why, transform.position + Vector3.up * 2.4f, new Color(1f, 0.4f, 0.3f));
+            Juice.Shake(0.15f);
+            transform.SetParent(null, true);
+            foreach (var t in GetComponentsInChildren<TextMeshPro>()) t.gameObject.SetActive(false);
+            enabled = false;
+            if (ModelDissolve.Run(gameObject, 0f, 1f, 0.6f, true) == null) Destroy(gameObject);
         }
 
         void OnDestroy() => All.Remove(this);

@@ -156,8 +156,15 @@ namespace BrickPanic
                 float height = p.y - centre.y;
                 float liftK = Mathf.Clamp01(1f - height / maxLiftHeight);
                 Vector3 force = (tangent * swirl - radial * pull) * fall + Vector3.up * (lift * fall * liftK);
-                var person = rb.GetComponent<Person>();
-                if (person != null)
+                var person = Person.Of(rb);
+                var part = rb.GetComponent<RagdollPart>();
+                if (part != null) force *= part.Share;      // a fallen person: share the push over the 9 parts
+                if (person != null && part != null && !part.IsRoot)
+                {
+                    if (!person.Alive) continue;
+                    force *= person.Roofed ? roofedForceScale : peopleForceScale;   // other parts: push only
+                }
+                else if (person != null)
                 {
                     if (!person.Alive) continue;
                     float scale = person.Roofed ? roofedForceScale : peopleForceScale;

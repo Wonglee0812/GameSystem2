@@ -1,7 +1,13 @@
 {
     "name": "PokerTD",
     "rootNamespace": "PokerTD",
-    "references": ["Unity.TextMeshPro", "UnityEngine.UI", "Unity.InputSystem"],
+    "references": [
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "Unity.Localization",
+        "Unity.ResourceManager"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

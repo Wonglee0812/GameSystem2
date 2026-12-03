@@ -50,7 +50,7 @@ namespace BrickPanic
         void Update()
         {
             if (round == null || map == null || arrowMaterial == null) return;
-            bool want = BPJuice.On && round.Current == RoundManager.State.Build && (round.Next is Tsunami || round.Next is Tornado) && !MapBuildIn.Busy;
+            bool want = BPJuice.On && round.Current == RoundManager.State.Build && (round.Next is Tsunami || round.Next is Tornado || round.Next is MeteorShower) && !MapBuildIn.Busy;
             shown = Mathf.MoveTowards(shown, want ? 1f : 0f, Time.unscaledDeltaTime * 2.5f);
             if (shown <= 0f) { if (arrow.activeSelf) arrow.SetActive(false); return; }
             if (!arrow.activeSelf) arrow.SetActive(true);

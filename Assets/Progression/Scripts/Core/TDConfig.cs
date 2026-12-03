@@ -5,7 +5,7 @@ namespace PokerTD
 {
     /// <summary>
     /// Every tuning number of the Poker TD prototype, in one asset. The starting values
-    /// come from PokerTD_Model.xlsx (02_Progression/2_Design/Model). Change them there
+    /// come from Desktop/GameSystem/02_Progression/2_Design/PokerTD_Design.xlsx (sheet Parameters). Change them there
     /// first, then copy them here.
     /// </summary>
     [CreateAssetMenu(menuName = "Poker TD/Config", fileName = "TDConfig")]
@@ -47,23 +47,117 @@ namespace PokerTD
 
         public enum TowerKind { Cannon, Gatling, Trap }
 
-        public enum BuffKind { AddChips, PercentChips, AddMult, XMult }
+        /// <summary>Machine kinds (PokerTD_Design.xlsx, sheet Machines). New kinds are added at the end so the
+        /// numbers saved in TDConfig.asset stay the same.</summary>
+        public enum BuffKind
+        {
+            AddChips, PercentChips, AddMult, XMult,
+            SuitMult, PairMult, Vault, Snowball, HandFurnace, Overclock, Echo, RingAmp, Mirror, RoyalEngine,
+            LastStand, ShredderEngine, Madness, Scavenger, LevelPress, Alchemist, Garrison, Stencil, OpenHand,
+            SuitField, Reaper
+        }
+
+        /// <summary>Shop rarity, like Balatro's Jokers (Common 70%, Uncommon 25%, Rare 5%).</summary>
+        /// <summary>Legendary (Wong 2026-11-26): never rolled in the shop; only items can give it. Added at the end so saved data keeps its numbers.</summary>
+        public enum Rarity { Common, Uncommon, Rare, Legendary }
 
         [Serializable]
         public class BuffType
         {
+            [Tooltip("ID in the tracker Desktop/GameSystem/02_Progression/2_Design/PokerTD_Design.xlsx (M01-M28).")]
+            public string id;
             public BuffKind kind;
             public string name;
-            [Tooltip("+Chips: flat chips. +%Chips: 0.25 = +25% of the chips so far. +Mult: added to mult. xMult: mult is multiplied by this.")]
+            [Tooltip("Shop rarity. Each machine slot rolls Common / Uncommon / Rare first (70/25/5), then a machine of that rarity.")]
+            public Rarity rarity;
+            [Tooltip("Main number of the machine (see the tooltip text): +Chips, +Mult, xMult, x per stack or a chance (Level Press: 0.25 = 1 in 4).")]
             public float value;
+            [Tooltip("Second number. Stencil: +Mult per empty tower slot. Overclock: breaks 1 in this many waves (6). Scavenger: works below this many lives (5). 0 = not used.")]
+            public float value2;
+            [Tooltip("Suit lenses: suit (0 Spades, 1 Hearts, 2 Diamonds, 3 Clubs). Hand Furnace and Suit Field keep -1: their hand / suit is rolled when they appear in the shop.")]
+            public int param = -1;
             public int cost = 6;
             public Color color = Color.white;
 
-            /// <summary>"+50 chips", "x1.5 mult" ...</summary>
-            public string Short =>
-                kind == BuffKind.AddChips ? $"+{value:0.#} chips" :
-                kind == BuffKind.PercentChips ? $"+{value * 100f:0}% chips" :
-                kind == BuffKind.AddMult ? $"+{value:0.#} mult" : $"x{value:0.##} mult";
+            /// <summary>The config entry this bought copy was made from (null for the config entry itself).</summary>
+            [NonSerialized] public BuffType template;
+            /// <summary>Stacks a scaling machine has gained this run (Snowball, Shredder Engine, Madness, Alchemist, Reaper).</summary>
+            [NonSerialized] public float stacks;
+
+            public BuffType Base => template ?? this;
+
+            /// <summary>A copy for one machine in the shop or in the player's hands, with its own stacks and rolled hand/suit.</summary>
+            public BuffType Copy()
+            {
+                var c = (BuffType)MemberwiseClone();
+                c.template = Base;
+                c.stacks = 0f;
+                return c;
+            }
+
+            /// <summary>Machines that change a tower's burst. Suit Field and Scavenger work on enemies or the player only.</summary>
+            public bool BuffsTowers => kind != BuffKind.SuitField && kind != BuffKind.Scavenger;
+
+            public bool IsChips => kind == BuffKind.AddChips || kind == BuffKind.PercentChips || kind == BuffKind.Vault || kind == BuffKind.Stencil || kind == BuffKind.OpenHand;
+
+            /// <summary>Name with the rolled hand or suit: "Hand Furnace (Flush)".</summary>
+            public string DisplayName =>
+                kind == BuffKind.HandFurnace && param >= 0 ? $"{name} ({HandEvaluator.Name((HandType)param)})" :
+                kind == BuffKind.SuitField && param >= 0 ? $"{name} ({SuitName(param)})" : name;
+
+            /// <summary>Short text, kept for old UI code: the display name.</summary>
+            public string Short => DisplayName;
+
+            public static string SuitName(int suit) =>
+                suit >= 0 && suit <= 3 ? UI.Loc.T("suit.name." + suit, suit == 0 ? "Spades" : suit == 1 ? "Hearts" : suit == 2 ? "Diamonds" : "Clubs")
+                                       : UI.Loc.T("suit.rolled", "a suit (rolled in the shop)");
+            public static string SuitOne(int suit) =>
+                suit >= 0 && suit <= 3 ? UI.Loc.T("suit.one." + suit, suit == 0 ? "Spade" : suit == 1 ? "Heart" : suit == 2 ? "Diamond" : "Club") : "?";
+
+            public static string RarityHex(Rarity r) => r == Rarity.Common ? "#6FA8FF" : r == Rarity.Uncommon ? "#5FD07A" : r == Rarity.Rare ? "#FF5A5A" : "#F5B942";
+            public string RarityTag => $"<color={RarityHex(rarity)}>{UI.Loc.T("rarity." + rarity, rarity.ToString())}</color>";
+
+            static string Ch(string t) => $"<color=#4FA8FF>{t}</color>";
+            static string Mu(string t) => $"<color=#FF5A4E>{t}</color>";
+
+            /// <summary>Tooltip text of the machine (PokerTD_Design.xlsx, sheet Tooltips, key machine.&lt;id&gt;; English is the
+            /// fallback). {0}, {1} are the coloured numbers. Chips blue, mult red.</summary>
+            public string Effect
+            {
+                get
+                {
+                    string k = "machine." + id;
+                    switch (kind)
+                    {
+                        case BuffKind.AddChips: return UI.Loc.T(k, "{0}", Ch($"+{value:0.#} Chips"));
+                        case BuffKind.PercentChips: return UI.Loc.T(k, "{0}", Ch($"+{value * 100f:0}% Chips"));
+                        case BuffKind.AddMult: return UI.Loc.T(k, "{0}", Mu($"+{value:0.#} Mult"));
+                        case BuffKind.XMult: return UI.Loc.T(k, "{0}", Mu($"x{value:0.##} Mult"));
+                        case BuffKind.SuitMult: return UI.Loc.T(k, "{0} for each {1} card in the burst", Mu($"+{value:0.#} Mult"), SuitOne(param));
+                        case BuffKind.PairMult: return UI.Loc.T(k, "{0} if the hand contains a Pair", Mu($"+{value:0.#} Mult"));
+                        case BuffKind.Vault: return UI.Loc.T(k, "{0} for each $1 you hold", Ch($"+{value:0.#} Chips"));
+                        case BuffKind.Snowball: return UI.Loc.T(k, "{0} for each wave cleared without losing a life. Back to 0 when you lose a life.", Mu($"+{value:0.#} Mult"));
+                        case BuffKind.HandFurnace: return UI.Loc.T(k, "{0} if the hand contains a {1}. The hand type changes at the start of every wave", Mu($"x{value:0.##} Mult"), param >= 0 ? HandEvaluator.Name((HandType)param) : UI.Loc.T("hand.random", "random hand type"));
+                        case BuffKind.Overclock: return UI.Loc.T(k, "{0}. 1 in {1} chance to break after a wave.", Mu($"+{value:0.#} Mult"), $"{value2:0}");
+                        case BuffKind.Echo: return UI.Loc.T(k, "The next machine in this tower's order triggers twice");
+                        case BuffKind.RingAmp: return UI.Loc.T(k, "{0} x the ring number of the tower (outer rings get more)", Mu($"+{value:0.#} Mult"));
+                        case BuffKind.Mirror: return UI.Loc.T(k, "Copies the machine just before it in this tower's order");
+                        case BuffKind.RoyalEngine: return UI.Loc.T(k, "Each Common machine on this tower also gives {0}", Mu($"x{value:0.##} Mult"));
+                        case BuffKind.LastStand: return UI.Loc.T(k, "{0} for each life lost", Mu($"+x{value:0.##} Mult"));
+                        case BuffKind.ShredderEngine: return UI.Loc.T(k, "Gains {0} for each card destroyed from your deck", Mu($"x{value:0.##} Mult"));
+                        case BuffKind.Madness: return UI.Loc.T(k, "At wave start: gains {0} and destroys a random other machine", Mu($"x{value:0.##} Mult"));
+                        case BuffKind.Scavenger: return UI.Loc.T(k, "With less than {0} lives: creates 1 random item at the start of each wave (needs a free item slot)", $"{value2:0}");
+                        case BuffKind.LevelPress: return UI.Loc.T(k, "1 in {0} chance to level up the hand that bursts", $"{(value > 0f ? 1f / value : 0f):0}");
+                        case BuffKind.Alchemist: return UI.Loc.T(k, "Gains {0} for each item you use", Mu($"+{value:0.#} Mult"));
+                        case BuffKind.Garrison: return UI.Loc.T(k, "{0} for each tower on the map", Mu($"+{value:0.#} Mult"));
+                        case BuffKind.Stencil: return UI.Loc.T(k, "{0} and {1} for each empty tower slot", Ch($"+{value:0.#} Chips"), Mu($"+{value2:0.#} Mult"));
+                        case BuffKind.OpenHand: return UI.Loc.T(k, "{0} for each card left in your hand", Ch($"+{value:0.#} Chips"));
+                        case BuffKind.SuitField: return UI.Loc.T(k, "Enemies in ring 1: all their card marks become {0}", SuitName(param));
+                        case BuffKind.Reaper: return UI.Loc.T(k, "Gains {0} for each enemy killed in rings 1-2 this wave. Resets at wave end.", Mu($"x{value:0.##} Mult"));
+                        default: return name;
+                    }
+                }
+            }
         }
 
         [Serializable]
@@ -78,6 +172,13 @@ namespace PokerTD
             public float value = 1f;
             [Tooltip("Slow and Freeze: how long it lasts.")]
             public float seconds = 0f;
+            [Tooltip("Shop rarity of the item (sheet Items). Its chance in the shop comes from the rarity weight below (Item rarity weights).")]
+            public Rarity rarity = Rarity.Common;
+            [Tooltip("0 = use the weight of its rarity. Any other number replaces it for this item only (sheet Items, column Weight).")]
+            public float weight = 0f;
+
+            /// <summary>Description in the chosen language (sheet Tooltips, key item.&lt;kind&gt;); the asset text is the English fallback.</summary>
+            public string Description => UI.Loc.T("item." + kind, description);
         }
 
         [Serializable]
@@ -97,7 +198,7 @@ namespace PokerTD
             public bool onPath;
         }
 
-        [Header("Hands (PokerTD_Model.xlsx, sheet Hands)")]
+        [Header("Hands (PokerTD_Design.xlsx, sheet Hands)")]
         public HandStats[] hands =
         {
             new HandStats { hand = HandType.HighCard,      chips = 25,  mult = 1, chipsPerLevel = 0.60f },
@@ -148,15 +249,9 @@ namespace PokerTD
             new TowerType { kind = TowerKind.Trap,    name = "Trap",    cost = 4, range = 1.2f, fireRate = 1f,   areaRadius = 1.2f, color = new Color(0.6f, 0.25f, 0.6f), onPath = true },
         };
 
-        [Header("Buff machines (sheet Burst)")]
-        [Tooltip("Placeholder machines until the final list and rarity tiers are chosen. Values from sheet Burst.")]
-        public BuffType[] buffs =
-        {
-            new BuffType { kind = BuffKind.AddChips,     name = "+Chips",  value = 50f,   cost = 6, color = new Color(0.3f, 0.55f, 1f) },
-            new BuffType { kind = BuffKind.PercentChips, name = "+%Chips", value = 0.25f, cost = 7, color = new Color(0.3f, 0.85f, 0.9f) },
-            new BuffType { kind = BuffKind.AddMult,      name = "+Mult",   value = 4f,    cost = 6, color = new Color(1f, 0.35f, 0.3f) },
-            new BuffType { kind = BuffKind.XMult,        name = "xMult",   value = 1.5f,  cost = 9, color = new Color(0.95f, 0.3f, 0.75f) },
-        };
+        [Header("Buff machines (PokerTD_Design.xlsx, sheet Machines)")]
+        [Tooltip("All 28 machines. Values are drafts from the tracker (blue cells). The first four keep their card art (Machine_0-3).")]
+        public BuffType[] buffs = MachineCatalog.Machines();
         [Tooltip("Width of one ring around a buff machine, in world units (one tile = 2). Number of rings = tower limit.")]
         public float ringWidth = 2.5f;
         [Tooltip("On: ring 1 (applied first) is the inner ring, closest to the machine. Off: ring 1 is the outer ring.")]
@@ -166,7 +261,7 @@ namespace PokerTD
         [Header("Shop (step 5)")]
         [Tooltip("Random offers in the shop after each wave (machines, hand upgrades, slots, items, unlocks).")]
         public int shopOffers = 4;
-        [Tooltip("3D shop (Wong, 2026-11-24): offers per zone. Upgrades = hand levels, slots and unlocks (by the weights below).")]
+        [Tooltip("OLD (before the shop rework): offers per zone. Not used any more; see shopMachineSlots.")]
         public int shopMachineOffers = 3, shopItemOffers = 3, shopUpgradeOffers = 3;
         [Tooltip("Chance weights of each offer kind. Unlocks only roll while a hand is still locked.")]
         public float machineWeight = 40f, handLevelWeight = 25f, itemWeight = 20f, towerSlotWeight = 6f, machineSlotWeight = 6f, unlockWeight = 3f;
@@ -179,18 +274,44 @@ namespace PokerTD
         public int rerollCost = 3, rerollCostStep = 1;
         [Tooltip("One-use items the player can hold at once.")]
         public int itemSlots = 4;
-        public ItemType[] items =
-        {
-            new ItemType { kind = ItemKind.Slow,         name = "Slow",          cost = 3, value = 0.5f, seconds = 5f, description = "all enemies half speed 5s" },
-            new ItemType { kind = ItemKind.ExtraDiscard, name = "Extra discard", cost = 2, value = 1f,  description = "+1 discard this turn" },
-            new ItemType { kind = ItemKind.BurstMarked,  name = "Detonate",      cost = 4, description = "burst every marked enemy now" },
-            new ItemType { kind = ItemKind.Freeze,       name = "Freeze",        cost = 3, seconds = 4f, description = "stop the front enemy 4s" },
-            new ItemType { kind = ItemKind.HandLevel,    name = "Hand manual",   cost = 6, description = "+1 level to a hand you pick" },
-            new ItemType { kind = ItemKind.TowerSlot,    name = "Tower permit",  cost = 10, description = "+1 tower slot" },
-            new ItemType { kind = ItemKind.MachineSlot,  name = "Machine permit",cost = 10, description = "+1 machine slot" },
-        };
+        [Tooltip("Shop items (one use). The old 7 plus the linked items and tickets from the tracker (sheets Shop and Linked items).")]
+        public ItemType[] items = MachineCatalog.Items();
+
+        [Header("Shop rework (PokerTD_Design.xlsx, sheet Shop; Wong 2026-11-25)")]
+        [Tooltip("Offers per zone at the start of the run: machines, items, upgrades. All three are rerolled.")]
+        public int shopMachineSlots = 2, shopItemSlots = 2, shopUpgradeSlots = 1;
+        [Tooltip("Most offers a zone can have. A Stall upgrade stops appearing once its zone is at this number.")]
+        public int shopSlotMax = 3;
+        [Tooltip("Chance per machine slot (Balatro: Uncommon 25%, Rare 5%; Common is the rest).")]
+        [Range(0f, 1f)] public float uncommonChance = 0.2f, rareChance = 0.025f;   // Wong 2026-11-26: 25% / 5% -> 20% / 2.5%
+        [Tooltip("Lucky Charm adds this to the Rare chance (0.02 = 5% -> 7%). Fair Odds adds this to the Uncommon chance (0.05 = 25% -> 30%).")]
+        public float luckyCharmBonus = 0.02f, fairOddsBonus = 0.05f;
+        [Tooltip("Upgrade prices ($, drafts): Machine / Item / Upgrade Stall, Reroll Discount, Lucky Charm, Fair Odds.")]
+        public int stallCost = 10, rerollDiscountCost = 8, luckyCharmCost = 10, fairOddsCost = 8;
+        [Tooltip("Chance weights of the new upgrades in the upgrade zone (drafts; hand level 25, slots 6, unlock 3 are above).")]
+        public float stallWeight = 4f, rerollDiscountWeight = 4f, luckyCharmWeight = 3f, fairOddsWeight = 3f;
+        [Tooltip("Reroll Discount lowers the first reroll price by $1 per buy, down to this price.")]
+        public int rerollFloor = 1;
         [Tooltip("Selling a placed machine gives back this part of its cost (Balatro: half).")]
         [Range(0f, 1f)] public float sellBack = 0.5f;
+
+        [Header("Item rarity weights (PokerTD_Design.xlsx, sheet Shop part 4; drafts 2026-11-26)")]
+        [Tooltip("Chance weight of an item by its rarity. Chance of one item = its weight / sum of all weights. 0 = never in the shop (Legendary).")]
+        public float itemWeightCommon = 10f, itemWeightUncommon = 5f, itemWeightRare = 2f, itemWeightLegendary = 0f;
+
+        /// <summary>Shop weight of an item: its own weight when set, else the weight of its rarity.</summary>
+        public float ItemWeight(ItemType it)
+        {
+            if (it == null) return 0f;
+            if (it.weight > 0f) return it.weight;
+            switch (it.rarity)
+            {
+                case Rarity.Common: return itemWeightCommon;
+                case Rarity.Uncommon: return itemWeightUncommon;
+                case Rarity.Rare: return itemWeightRare;
+                default: return itemWeightLegendary;
+            }
+        }
 
         [Header("Turns")]
         [Tooltip("Cards dealt each battle turn (Balatro hand size: 8).")]

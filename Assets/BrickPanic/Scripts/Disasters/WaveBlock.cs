@@ -76,13 +76,14 @@ namespace BrickPanic
             var block = c.collider.GetComponent<Block>();
             if (block != null)
             {
+                if (block.gadget is Sandbag bag && bag.Absorb(transform.position)) { Splash(); return; }
                 if (!hitAlready.Add(block)) return;
                 if (owner.activator != null) owner.activator.DamageBlock(block, owner.hitDamage * Power);
                 if (block.Body != null) block.Body.AddForce(dir * owner.hitSpeed * Power, ForceMode.VelocityChange);
                 LosePower();
                 return;
             }
-            var person = c.collider.GetComponentInParent<Person>();
+            var person = Person.Of(c.collider);
             if (person != null)
             {
                 if (!hitAlready.Add(person)) return;

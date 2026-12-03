@@ -68,12 +68,18 @@ namespace BrickPanic
         [Tooltip("Card pictures of every shape in every material: index = material x shape count + shape.")]
         public Sprite[] shapeIconsByMaterial;
 
-        [Header("Popup 1: material or person")]
+        [Header("Popup 1: bricks, people or gadgets (Wong, 2026-11-25: three cards only)")]
         public RectTransform categoryPopup;
+        [Tooltip("Opens the material list, then the size list (category A).")]
+        public BPCard bricksCard;
+        [Tooltip("Old material cards in popup 1. Empty since the menu Brick Panic/Shop: 3 Categories (materials are now a list).")]
         public BPCard[] materialCards;
+        [Tooltip("Opens the people list (category B).")]
         public BPCard personCard;
+        [Tooltip("Opens the gadget list (category C). Added by the menu Brick Panic/Add Gadgets.")]
+        public BPCard gadgetCard;
 
-        [Header("Popup 2: size")]
+        [Header("Popup 2: size, people type or gadget (one list, filled by what was picked in popup 1)")]
         public RectTransform sizePopup;
         public TextMeshProUGUI sizeTitle;
         public BPCard[] shapeCards;
@@ -121,6 +127,10 @@ namespace BrickPanic
         public float countTime = 0.45f;
 
         enum Popup { None, Category, Size, Help }
+        enum ListKind { Materials, Shapes, People, Gadgets }
+        ListKind listKind = ListKind.Shapes;
+        static readonly Person.Kind[] PeopleOrder = { Person.Kind.Kid, Person.Kind.Elder, Person.Kind.Adult, Person.Kind.Athlete };
+        float sizePopupWidth = -1f;
         Popup popup = Popup.None;
         /// <summary>True while a popup is open: BuildController does not build or sell then.</summary>
         public static bool PopupOpen { get; private set; }
@@ -137,7 +147,7 @@ namespace BrickPanic
         void OnEnable() { Person.TypeSet += PersonPlaced; }
         void OnDisable() { Person.TypeSet -= PersonPlaced; PopupOpen = false; }
 
-        /// <summary>A small label pops up over a newly placed person with its random type.</summary>
+        /// <summary>A small label pops up over a newly placed person with its type.</summary>
         void PersonPlaced(Person p)
         {
             var cam = Camera.main;
@@ -187,7 +197,7 @@ namespace BrickPanic
             if (eraseToolButton != null) eraseToolButton.onClick.AddListener(() => build.SetTool(BuildController.Tool.Erase));
             if (toolPanel != null) toolPanel.anchoredPosition = toolHome + Vector2.right * 200f;
             if (shopButton != null) shopButton.onClick.AddListener(() => Open(popup == Popup.None ? Popup.Category : Popup.None));
-            if (backButton != null) backButton.onClick.AddListener(() => Open(Popup.Category));
+            if (backButton != null) backButton.onClick.AddListener(Back);
             if (helpButton != null) helpButton.onClick.AddListener(() => Open(popup == Popup.Help ? Popup.None : Popup.Help));
             foreach (var p in new[] { categoryPopup, sizePopup, helpPopup }) if (p != null) p.gameObject.SetActive(false);
             if (resultRoot != null) resultRoot.gameObject.SetActive(false);
@@ -207,35 +217,184 @@ namespace BrickPanic
                 int k = i;
                 var m = build.materials[i];
                 var c = materialCards[i];
-                c.Clicked = () => { if (!build.buildEnabled) return; build.SelectMaterial(k); Open(Popup.Size); };
+                c.Clicked = () => { if (!build.buildEnabled) return; build.SelectMaterial(k); ShowList(ListKind.Shapes); };
                 c.TipTitle = () => m.displayName.ToUpper();
                 c.TipBody = () => MaterialTip(m);
             }
-            for (int i = 0; i < shapeCards.Length && i < build.shapes.Length; i++)
+            for (int i = 0; i < shapeCards.Length; i++)
             {
                 int k = i;
-                var s = build.shapes[i];
                 var c = shapeCards[i];
-                c.Clicked = () => { if (!build.buildEnabled) return; build.SelectShape(k); Open(Popup.None); ToolPop(); };
-                c.TipTitle = () => s.displayName.ToUpper();
-                c.TipBody = () => $"Size: {s.studs.x} x {s.studs.y} studs, {(s.IsPlate ? "plate (1/3 high)" : "full brick")}\n" +
-                                  $"In {build.Material.displayName.ToLower()}: <color=#FFC933>{Money(s.Price(build.Material))}</color>, {s.Mass(build.Material):0.#} kg\n" +
-                                  "<color=#A99FB5>Z / X to switch, R to rotate</color>";
+                c.Clicked = () => { if (!build.buildEnabled) return; ListClick(k); };
+                c.TipTitle = () => ListTipTitle(k);
+                c.TipBody = () => ListTipBody(k);
+            }
+            if (bricksCard != null)
+            {
+                bricksCard.Clicked = () => { if (!build.buildEnabled) return; ShowList(ListKind.Materials); };
+                bricksCard.TipTitle = () => "BRICKS";
+                bricksCard.TipBody = () => "Walls, roofs and towers.\nPick a material, then a size.";
+                if (bricksCard.nameText != null) bricksCard.nameText.text = "BRICKS";
             }
             if (personCard != null)
             {
-                personCard.Clicked = () => { if (!build.buildEnabled) return; build.SetMode(BuildController.Mode.People); Open(Popup.None); ToolPop(); };
-                personCard.TipTitle = () => "PERSON";
-                personCard.TipBody = () => $"Price: <color=#FFC933>{Money(build.personPrice)}</color>\n" +
-                                           "A random type:\n<color=#FFC933>KID</color> small, fast, reckless\n<color=#7FB2FF>ELDER</color> slow, calm, fragile\n<color=#6FE09A>ATHLETE</color> fast, high jump, tough\nor an ADULT.\nPlace on any flat spot.\n" +
-                                           "<color=#A99FB5>Right-click a person: full price back. TAB to switch.</color>";
+                personCard.Clicked = () => { if (!build.buildEnabled) return; ShowList(ListKind.People); };
+                personCard.TipTitle = () => "PEOPLE";
+                personCard.TipBody = () => "The people you must keep alive.\nWeak people are cheap, strong people cost more.\n" +
+                                           "<color=#A99FB5>Right-click a person: full price back.</color>";
+                if (personCard.nameText != null) personCard.nameText.text = "PEOPLE";
             }
+            if (gadgetCard != null)
+            {
+                gadgetCard.Clicked = () => { if (!build.buildEnabled) return; ShowList(ListKind.Gadgets); };
+                gadgetCard.TipTitle = () => "GADGETS";
+                gadgetCard.TipBody = () => "Special blocks, each with its own rule against one danger.";
+            }
+        }
+
+        // ------------------------------------------------------------ list popup (shapes, people or gadgets)
+
+        int ListCount => listKind == ListKind.Materials ? build.materials.Length : listKind == ListKind.Shapes ? build.shapes.Length : listKind == ListKind.People ? PeopleOrder.Length :
+                         build.gadgets != null ? build.gadgets.Length : 0;
+
+        /// <summary>Fills the list popup with shapes, people types or gadgets and opens it.</summary>
+        void ShowList(ListKind kind)
+        {
+            listKind = kind;
+            FillList();
+            if (popup == Popup.Size) { popup = Popup.Category; }   // so Open plays the pop-in again
+            Open(Popup.Size);
+        }
+
+        void FillList()
+        {
+            int n = ListCount;
+            for (int i = 0; i < shapeCards.Length; i++)
+            {
+                var c = shapeCards[i];
+                bool on = i < n;
+                if (c.gameObject.activeSelf != on) c.gameObject.SetActive(on);
+                if (!on) continue;
+                if (c.nameText != null) c.nameText.text = listKind == ListKind.Materials ? build.materials[i].displayName.ToUpper() :
+                                                         listKind == ListKind.Shapes ? ShapeLabel(build.shapes[i]) :
+                                                         listKind == ListKind.People ? PeopleOrder[i].ToString().ToUpper() :
+                                                         build.gadgets[i].CardName.ToUpper();
+                if (c.icon == null) continue;
+                if (listKind == ListKind.People) { c.icon.sprite = theme.person; c.icon.color = KindColor(PeopleOrder[i]); }
+                else if (listKind == ListKind.Gadgets) { c.icon.sprite = build.gadgets[i].icon; c.icon.color = Color.white; }
+                else if (listKind == ListKind.Materials) { c.icon.sprite = materialIcons != null && i < materialIcons.Length ? materialIcons[i] : null; c.icon.color = Color.white; }
+                else c.icon.color = Color.white;   // shape pictures are set in UpdateCards
+            }
+            LayoutList(n, listKind != ListKind.Shapes);
+        }
+
+        /// <summary>Card look for a list: its size, where its parts sit inside it, and the name font size.</summary>
+        class CardLayout
+        {
+            public Vector2 size;
+            public float nameSize;
+            public readonly System.Collections.Generic.Dictionary<string, Vector4> parts = new System.Collections.Generic.Dictionary<string, Vector4>();
+            public static CardLayout From(BPCard c)
+            {
+                var l = new CardLayout { size = ((RectTransform)c.transform).sizeDelta, nameSize = c.nameText != null ? c.nameText.fontSize : 18f };
+                foreach (RectTransform r in c.GetComponentsInChildren<RectTransform>(true))
+                    if (r != c.transform && !l.parts.ContainsKey(r.name)) l.parts[r.name] = new Vector4(r.offsetMin.x, r.offsetMin.y, r.offsetMax.x, r.offsetMax.y);
+                return l;
+            }
+        }
+        CardLayout smallCard, bigCard;
+        Vector2 sizePopupSize = new Vector2(-1f, -1f);
+
+        /// <summary>Lays out the list cards: small cards for the 8 sizes, big cards (like the shop cards) for materials,
+        /// people and gadgets (Wong, 2026-11-25: gadget cards were too small and the names touched the border).
+        /// The popup fits the cards. Done at run time, so Wong's own edits of the cards in the scene stay the base.</summary>
+        void LayoutList(int n, bool big)
+        {
+            if (sizePopup == null || shapeCards.Length == 0) return;
+            if (smallCard == null) smallCard = CardLayout.From(shapeCards[0]);
+            if (bigCard == null) bigCard = CardLayout.From(bricksCard != null ? bricksCard : personCard != null ? personCard : shapeCards[0]);
+            if (sizePopupSize.x < 0f) sizePopupSize = sizePopup.sizeDelta;
+            var l = big ? bigCard : smallCard;
+            const float pad = 24f;
+            float gap = big ? 16f : 12f;
+            for (int i = 0; i < shapeCards.Length && i < n; i++)
+            {
+                var c = shapeCards[i];
+                var rt = (RectTransform)c.transform;
+                rt.sizeDelta = l.size;
+                rt.anchoredPosition = new Vector2(pad + l.size.x * 0.5f + i * (l.size.x + gap), rt.anchoredPosition.y);
+                foreach (RectTransform r in c.GetComponentsInChildren<RectTransform>(true))
+                    if (r != rt && l.parts.TryGetValue(r.name, out var o)) { r.offsetMin = new Vector2(o.x, o.y); r.offsetMax = new Vector2(o.z, o.w); }
+                if (c.nameText != null)
+                {
+                    c.nameText.textWrappingMode = TextWrappingModes.NoWrap;
+                    c.nameText.enableAutoSizing = true;   // long names shrink to fit
+                    c.nameText.fontSizeMax = l.nameSize;
+                    c.nameText.fontSizeMin = l.nameSize * 0.6f;
+                    c.nameText.margin = new Vector4(6f, 0f, 6f, 0f);   // keep the name off the card border
+                }
+            }
+            float w = pad * 2f + n * l.size.x + (n - 1) * gap;
+            float h = sizePopupSize.y + (l.size.y - smallCard.size.y);
+            sizePopup.sizeDelta = new Vector2(Mathf.Max(w, 420f), h);
+        }
+
+        /// <summary>Back button and Esc: sizes go back to materials, the other lists go back to the shop.</summary>
+        void Back()
+        {
+            if (popup == Popup.Size && listKind == ListKind.Shapes) ShowList(ListKind.Materials);
+            else Open(Popup.Category);
+        }
+
+        Color KindColor(Person.Kind k) => k == Person.Kind.Kid ? theme.yellow : k == Person.Kind.Elder ? theme.blue : k == Person.Kind.Athlete ? theme.green : theme.cream;
+
+        void ListClick(int i)
+        {
+            if (i >= ListCount) return;
+            if (listKind == ListKind.Materials) { build.SelectMaterial(i); ShowList(ListKind.Shapes); return; }
+            if (listKind == ListKind.Shapes) build.SelectShape(i);
+            else if (listKind == ListKind.People) build.SelectPerson(PeopleOrder[i]);
+            else build.SelectGadget(i);
+            Open(Popup.None);
+            ToolPop();
+        }
+
+        string ListTipTitle(int i)
+        {
+            if (i >= ListCount) return "";
+            if (listKind == ListKind.Materials) return build.materials[i].displayName.ToUpper();
+            return listKind == ListKind.Shapes ? build.shapes[i].displayName.ToUpper() :
+                   listKind == ListKind.People ? PeopleOrder[i].ToString().ToUpper() : build.gadgets[i].displayName.ToUpper();
+        }
+
+        string ListTipBody(int i)
+        {
+            if (i >= ListCount) return "";
+            if (listKind == ListKind.Materials) return MaterialTip(build.materials[i]);
+            if (listKind == ListKind.Shapes)
+            {
+                var s = build.shapes[i];
+                var m = build.BrickMaterial;
+                return $"Size: {s.studs.x} x {s.studs.y} studs, {(s.IsPlate ? "plate (1/3 high)" : "full brick")}\n" +
+                       $"In {m.displayName.ToLower()}: <color=#FFC933>{Money(s.Price(m))}</color>, {s.Mass(m):0.#} kg\n" +
+                       "<color=#A99FB5>Z / X to switch, R to rotate</color>";
+            }
+            if (listKind == ListKind.People)
+            {
+                var k = PeopleOrder[i];
+                string about = k == Person.Kind.Kid ? "70 health. Small, fast and reckless: easy to knock over." :
+                               k == Person.Kind.Elder ? "70 health. Slow and calm: hard to get to safety." :
+                               k == Person.Kind.Athlete ? "130 health. Fast, jumps high, hard to knock over." : "100 health. The normal person.";
+                return $"Price: <color=#FFC933>{Money(build.PersonPrice(k))}</color>\n{about}\nPlace on any flat spot.";
+            }
+            var g = build.gadgets[i];
+            return $"Price: <color=#FFC933>{Money(g.price)}</color>\n{g.description}";
         }
 
         string MaterialTip(MaterialDef m)
         {
             string heat = m.heatSeconds > 0f ? $"burns after {m.heatSeconds:0.#} s in lava" : "does not burn";
-            return $"Price: <color=#FFC933>{Money(m.pricePerStud * 8f)}</color> for a 2x4 (this shape <color=#FFC933>{Money(build.Shape.Price(m))}</color>)\n" +
+            return $"Price: <color=#FFC933>{Money(m.pricePerStud * 8f)}</color> for a 2x4 (this shape <color=#FFC933>{Money(build.BrickShape.Price(m))}</color>)\n" +
                    $"Durability: {m.durability:0} s of full shaking\n" +
                    $"Joint strength: {m.breakForcePerStud:0} N per stud\n" +
                    $"Weight: {m.massPerStud:0.#} kg per stud\n" +
@@ -247,39 +406,64 @@ namespace BrickPanic
         {
             if (build == null) return;
             bool bricks = build.CurrentMode == BuildController.Mode.Bricks;
+            bool people = build.CurrentMode == BuildController.Mode.People;
             for (int i = 0; i < materialCards.Length && i < build.materials.Length; i++)
             {
                 var c = materialCards[i];
                 var m = build.materials[i];
-                float price = build.Shape.Price(m);
+                float price = build.BrickShape.Price(m);
                 c.Selected = bricks && build.MaterialIndex == i;
                 c.Affordable = build.money >= price;
                 if (c.priceText != null) c.priceText.text = Money(m.pricePerStud * 8f) + " / 2X4";
             }
-            for (int i = 0; i < shapeCards.Length && i < build.shapes.Length; i++)
+            int n = ListCount;
+            for (int i = 0; i < shapeCards.Length && i < n; i++)
             {
                 var c = shapeCards[i];
-                float price = build.shapes[i].Price(build.Material);
-                c.Selected = bricks && build.ShapeIndex == i;
-                int si = build.MaterialIndex * build.shapes.Length + i;
-                if (c.icon != null && shapeIconsByMaterial != null && si < shapeIconsByMaterial.Length && c.icon.sprite != shapeIconsByMaterial[si]) c.icon.sprite = shapeIconsByMaterial[si];
+                float price;
+                string priceLabel = null;
+                if (listKind == ListKind.Materials)
+                {
+                    var m = build.materials[i];
+                    price = build.BrickShape.Price(m);
+                    c.Selected = bricks && build.MaterialIndex == i;
+                    priceLabel = Money(m.pricePerStud * 8f) + " / 2X4";
+                }
+                else if (listKind == ListKind.Shapes)
+                {
+                    price = build.shapes[i].Price(build.BrickMaterial);
+                    c.Selected = bricks && build.ShapeIndex == i;
+                    int si = build.MaterialIndex * build.shapes.Length + i;
+                    if (c.icon != null && shapeIconsByMaterial != null && si < shapeIconsByMaterial.Length && c.icon.sprite != shapeIconsByMaterial[si]) c.icon.sprite = shapeIconsByMaterial[si];
+                }
+                else if (listKind == ListKind.People)
+                {
+                    price = build.PersonPrice(PeopleOrder[i]);
+                    c.Selected = people && build.PersonKind == PeopleOrder[i];
+                }
+                else
+                {
+                    price = build.gadgets[i].price;
+                    c.Selected = !bricks && !people && build.GadgetIndex == i;
+                }
                 c.Affordable = build.money >= price;
-                if (c.priceText != null) c.priceText.text = Money(price);
+                if (c.priceText != null) c.priceText.text = priceLabel ?? Money(price);
             }
+            var gd = build.Gadget;
             if (toolIcon != null)
             {
-                toolIcon.sprite = bricks ? (materialIcons != null && build.MaterialIndex < materialIcons.Length ? materialIcons[build.MaterialIndex] : null) : theme.person;
-                toolIcon.color = bricks ? Color.white : theme.ink;
+                toolIcon.sprite = bricks ? (materialIcons != null && build.MaterialIndex < materialIcons.Length ? materialIcons[build.MaterialIndex] : null) :
+                                  people ? theme.person : gd != null ? gd.icon : null;
+                toolIcon.color = bricks || !people ? Color.white : KindColor(build.PersonKind);
             }
-            if (toolName != null) toolName.text = bricks ? build.Material.displayName.ToUpper() + "  " + ShapeLabel(build.Shape) : "PERSON";
-            if (toolPrice != null) toolPrice.text = Money(bricks ? build.Shape.Price(build.Material) : build.personPrice);
-            if (sizeTitle != null) sizeTitle.text = build.Material.displayName.ToUpper() + ": PICK A SIZE";
-            if (personCard != null)
-            {
-                personCard.Selected = !bricks;
-                personCard.Affordable = build.money >= build.personPrice;
-                if (personCard.priceText != null) personCard.priceText.text = Money(build.personPrice);
-            }
+            if (toolName != null) toolName.text = bricks ? build.Material.displayName.ToUpper() + "  " + ShapeLabel(build.Shape) :
+                                                  people ? build.PersonKind.ToString().ToUpper() : gd != null ? gd.displayName.ToUpper() : "";
+            if (toolPrice != null) toolPrice.text = Money(bricks || !people ? build.UnitPrice : build.personPrice);
+            if (sizeTitle != null) sizeTitle.text = listKind == ListKind.Materials ? "BRICKS: PICK A MATERIAL" : listKind == ListKind.Shapes ? build.BrickMaterial.displayName.ToUpper() + ": PICK A SIZE" :
+                                                    listKind == ListKind.People ? "PEOPLE: PICK A TYPE" : "GADGETS";
+            if (bricksCard != null) { bricksCard.Selected = bricks; bricksCard.Affordable = true; }
+            if (personCard != null) { personCard.Selected = people; personCard.Affordable = true; }
+            if (gadgetCard != null) { gadgetCard.Selected = !bricks && !people; gadgetCard.Affordable = true; }
         }
 
         // ------------------------------------------------------------ every frame
@@ -431,18 +615,19 @@ namespace BrickPanic
             Color c = DisasterColor(d);
             if (icon != null)
             {
-                icon.sprite = d is Tsunami ? theme.tsunami : d is Eruption ? theme.volcano : d is Tornado ? theme.tornado : d is LightningStorm ? theme.lightning : theme.quake;
+                icon.sprite = d is Tsunami ? theme.tsunami : d is Eruption ? theme.volcano : d is Tornado ? theme.tornado : d is LightningStorm ? theme.lightning :
+                              d is MeteorShower ? theme.meteor : theme.quake;
                 icon.color = c;
             }
             if (label != null) label.color = c;
         }
 
         Color DisasterColor(Disaster d) => d is Tsunami ? theme.tsunamiColor : d is Eruption ? theme.volcanoColor :
-            d is Tornado ? theme.tornadoColor : d is LightningStorm ? theme.lightningColor : theme.quakeColor;
+            d is Tornado ? theme.tornadoColor : d is LightningStorm ? theme.lightningColor : d is MeteorShower ? theme.meteorColor : theme.quakeColor;
 
         /// <summary>One short hint per disaster: what to build against it (shown after the level in the forecast).</summary>
         static string Hint(Disaster d) => d is Tsunami ? "" : d is Tornado ? "  -  HEAVY BRICKS STAY!" :
-            d is LightningStorm ? "  -  STEEL DRAWS LIGHTNING!" : "  -  BUILD ROOFS!";
+            d is LightningStorm ? "  -  LIGHTNING RODS HELP!" : d is Eruption ? "  -  ROOFS + WATER TANKS!" : d is MeteorShower ? "  -  THICK, STRONG ROOFS!" : "  -  BUILD ROOFS!";
 
         void ShowResult()
         {
@@ -466,10 +651,10 @@ namespace BrickPanic
             countSeq.AppendInterval(0.35f);
             CountLine(countSeq, resultSurvivors, round.LastSurvivors, v => $"SURVIVORS  <color=#{Hex(theme.green)}>{v}</color> / {round.Goal}");
             CountLine(countSeq, resultDead, round.LastDead, v => $"LOST  <color=#{Hex(theme.red)}>{v}</color>");
-            CountLine(countSeq, resultRubble, round.LastRubble, v => $"RUBBLE CLEARED  {v}");
+            CountLine(countSeq, resultRubble, round.LastRubble, v => $"FALLEN BRICKS CLEARED  {v}");
             int extra = Mathf.Max(0, round.LastSurvivors - round.Goal);
             CountLine(countSeq, resultReward, Mathf.RoundToInt(round.LastReward),
-                      v => $"REWARD  <color=#{Hex(theme.yellow)}>+${v}</color>\n<size=60%>{round.baseReward:0} + {round.bonusPerExtraSurvivor:0} x {extra} extra</size>");
+                      v => $"REWARD  <color=#{Hex(theme.yellow)}>+${v}</color>\n<size=60%>({round.baseReward:0} + {round.bonusPerExtraSurvivor:0} x {extra} extra) x {round.RewardScale:0.00} round bonus</size>");
             countSeq.AppendCallback(() => { if (resultReward != null) resultReward.rectTransform.DOPunchScale(Vector3.one * 0.3f, 0.45f, 6, 0.5f); });
             countSeq.AppendCallback(FinishCount);
         }
@@ -545,7 +730,7 @@ namespace BrickPanic
             var kb = UnityEngine.InputSystem.Keyboard.current;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             if (kb != null && kb.bKey.wasPressedThisFrame) Open(popup == Popup.None ? Popup.Category : Popup.None);
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) Open(popup == Popup.Size ? Popup.Category : Popup.None);
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { if (popup == Popup.Size) Back(); else Open(Popup.None); }
             // a click in the world while a popup is open only closes it
             if (popup != Popup.None && mouse != null && mouse.leftButton.wasPressedThisFrame &&
                 (UnityEngine.EventSystems.EventSystem.current == null || !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()))
@@ -573,7 +758,10 @@ namespace BrickPanic
             if (cards != null)
             {
                 var all = new System.Collections.Generic.List<BPCard>(cards);
+                if (next == Popup.Category && bricksCard != null) all.Insert(0, bricksCard);
                 if (next == Popup.Category && personCard != null) all.Add(personCard);
+                if (next == Popup.Category && gadgetCard != null) all.Add(gadgetCard);
+                if (next == Popup.Size) all.RemoveAll(cd => !cd.gameObject.activeSelf);
                 for (int i = 0; i < all.Count; i++)
                 {
                     var v = all[i].transform as RectTransform;

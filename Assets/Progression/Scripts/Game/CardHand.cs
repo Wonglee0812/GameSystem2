@@ -25,6 +25,39 @@ namespace PokerTD
 
         /// <summary>Cards left in the deck this turn (shown on the deck pile).</summary>
         public int DeckCount => deck.Count;
+        /// <summary>The run's deck (keeps destroyed and changed cards).</summary>
+        public Deck Deck => deck;
+
+        /// <summary>The selected hand cards, left to right.</summary>
+        public List<Card> SelectedCards()
+        {
+            var list = new List<Card>();
+            for (int i = 0; i < Cards.Count; i++) if (Selected.Contains(i)) list.Add(Cards[i]);
+            return list;
+        }
+
+        /// <summary>Linked items (Shredder, Dyes, Rank Up / Down): changes every selected hand card and the same
+        /// card in the deck, for the rest of the run. 'change' returns the new card, or null to destroy it.
+        /// Returns how many cards were destroyed.</summary>
+        public int ChangeSelected(Func<Card, Card?> change)
+        {
+            int destroyed = 0;
+            var picked = new List<int>(Selected);
+            picked.Sort();
+            for (int k = picked.Count - 1; k >= 0; k--)
+            {
+                int i = picked[k];
+                if (i < 0 || i >= Cards.Count) continue;
+                var old = Cards[i];
+                var now = change(old);
+                if (now.HasValue) { deck.Change(old, now.Value); Cards[i] = now.Value; }
+                else { deck.Destroy(old); Cards.RemoveAt(i); destroyed++; }
+            }
+            Selected.Clear();
+            ApplySort();
+            Changed?.Invoke();
+            return destroyed;
+        }
 
         public void Deal(int count, int discards)
         {

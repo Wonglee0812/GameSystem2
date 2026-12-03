@@ -25,7 +25,7 @@ namespace BrickPanic
 
         void OnCollisionEnter(Collision c)
         {
-            var person = c.collider.GetComponentInParent<Person>();
+            var person = Person.Of(c.collider);
             if (person != null && !hitSomeone && c.relativeVelocity.magnitude > 4f)
             {
                 hitSomeone = true;

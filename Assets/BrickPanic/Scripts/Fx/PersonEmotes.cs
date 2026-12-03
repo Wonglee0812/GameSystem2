@@ -7,7 +7,7 @@ namespace BrickPanic
     /// <summary>Speech bubbles over people, so the player can read the crowd at a glance: "!" when someone starts to panic,
     /// stars when knocked over, a skull when someone dies, a sweat drop when panic stays high, and a heart over every
     /// survivor when a round is survived. Bubbles pop in, bob, and shrink away. Sprites are drawn by
-    /// progress/patches/make_bp_ui_art.py (the Kenney emotes are only 32 px).</summary>
+    /// Desktop/GameSystem/progress/patches/make_bp_ui_art.py (the Kenney emotes are only 32 px).</summary>
     public class PersonEmotes : MonoBehaviour
     {
         [Tooltip("Bubble sprites (their textures are drawn on a quad).")]
@@ -53,7 +53,7 @@ namespace BrickPanic
             if (!BPJuice.On) return;
             foreach (var p in Person.All)
             {
-                if (p == null) continue;
+                if (p == null || p.Hidden) continue;   // inside a turret
                 var st = p.Current;
                 if (last.TryGetValue(p, out var before) && before != st)
                 {

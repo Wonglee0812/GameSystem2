@@ -55,7 +55,7 @@ namespace BrickPanic
             for (int i = 0; i < n; i++)
             {
                 var c = roofHits[i].collider;
-                if (c.GetComponentInParent<Person>() != null || c.GetComponent<Hazard>() != null) continue;
+                if (Person.Of(c) != null || c.GetComponent<Hazard>() != null) continue;
                 return true;
             }
             return false;

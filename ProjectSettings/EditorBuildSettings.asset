@@ -6,20 +6,25 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Sandbox/Scenes/MainMap.unity
-    guid: 2fc095f37c7f4454abe7dc2d55010f55
+    path: Assets/VirtualPet/Scenes/VirtualPet_Menu.unity
+    guid: 146324fca3da5ac4cb71662feca057e8
   - enabled: 1
     path: Assets/VirtualPet/Scenes/VirtualPet.unity
     guid: f0e0bfb7002a2104c9c0995a279fe2cb
   - enabled: 1
-    path: Assets/Progression/Scenes/PokerTD.unity
-    guid: e858f9e24a3b62a4b88cd6c2ccaa1d54
-  - enabled: 1
-    path: Assets/Sandbox/Scenes/WaterLab.unity
-    guid: dccc14ec21d89e54fa86fc34790b352f
+    path: Assets/BrickPanic/Scenes/BrickPanic_Menu.unity
+    guid: 991b0b974eb32e2409b375cfeebc8512
   - enabled: 1
     path: Assets/BrickPanic/Scenes/BrickPanic_Main.unity
     guid: 43939096de1151a4582ec3e8dc3a8afb
+  - enabled: 1
+    path: Assets/Progression/Scenes/PokerTD_Menu.unity
+    guid: 6c10a95842934314291b39ea58f04339
+  - enabled: 1
+    path: Assets/Progression/Scenes/PokerTD.unity
+    guid: e858f9e24a3b62a4b88cd6c2ccaa1d54
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: a72dc8577fed7f54e9a2054ccd7a2ee1, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: ab4a5cb0de688d84fbbda3778ea05777, type: 2}
   m_UseUCBPForAssetBundles: 0

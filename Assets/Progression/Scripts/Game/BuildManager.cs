@@ -12,8 +12,9 @@ namespace PokerTD
     /// others next to it.
     /// Clicking a tower (with nothing selected) takes its card back into the hand.
     /// Rings: while a machine type is selected, all machine rings are shown and the new
-    /// machine's rings follow the pointer. Hovering a machine shows its rings; hovering a
-    /// tower shows the rings of the machines that reach it (the HUD shows the calculation).
+    /// machine's rings follow the pointer. Hovering a machine shows its rings and a number above each
+    /// tower in them; hovering a tower shows no rings but a number above each machine that buffs it,
+    /// in buff order (OrderBadges; the HUD shows the calculation).
     /// </summary>
     public class BuildManager : MonoBehaviour
     {
@@ -88,7 +89,7 @@ namespace PokerTD
                 if (UI.HandView.Instance != null) UI.HandView.Instance.NoteReturnFrom(t);
                 game.Hand.TakeBack(t);   // its card goes back to the hand
                 game.AddGold(back);
-                FloatText.Show($"+{back} gold", t.transform.position + Vector3.up * 2f, new Color(1f, 0.85f, 0.3f));
+                FloatText.Show(global::PokerTD.UI.Loc.T("float.gold", "+{0} gold", back), t.transform.position + Vector3.up * 2f, new Color(1f, 0.85f, 0.3f));
                 hovered.tower = null;
                 Tower.All.Remove(t);
                 Destroy(t.gameObject);
@@ -156,7 +157,7 @@ namespace PokerTD
             var m = node != null ? node.machine : null;
             if (m == null) return;
             TDGame.Instance.MachineStock.Add(m.Type);
-            FloatText.Show("Back to hand", m.transform.position + Vector3.up * 2f, new Color(0.6f, 0.85f, 1f));
+            FloatText.Show(global::PokerTD.UI.Loc.T("float.backtohand", "Back to hand"), m.transform.position + Vector3.up * 2f, new Color(0.6f, 0.85f, 1f));
             node.machine = null;
             BuffMachine.All.Remove(m);
             m.transform.SetParent(null, true);
@@ -176,8 +177,7 @@ namespace PokerTD
                 if (machineTip) { UI.UiKit.HideTip(); machineTip = false; }
                 return;
             }
-            UI.UiKit.ShowTip($"<b>{m.Type.name.ToUpper()} MACHINE</b>\n<size=80%>{m.Type.Short} for the towers in its rings (ring 1 first).\n" +
-                             (TDGame.Instance.Current == TDGame.Phase.Deploy ? "Right-click: back to your hand, to move it." : "") + "</size>", p.position.ReadValue());
+            UI.UiKit.ShowTip(DamageCalc.MachineTip(m.Type, TDGame.Instance.Current == TDGame.Phase.Deploy ? $"<color=#BBBBBB>{UI.Loc.T("tip.machine.move", "Right-click: back to your hand, to move it.")}</color>" : null), p.position.ReadValue());
             machineTip = true;
         }
 
@@ -202,7 +202,7 @@ namespace PokerTD
 
         /// <summary>The ring tiles of a machine are almost invisible; a wave goes out from the machine to the
         /// edge again and again, like a radar sweep, and lights the tiles up as it passes (Wong, 2026-11-24).
-        /// Shown when placing a machine (under the pointer), hovering a machine, or hovering a tower it reaches.</summary>
+        /// Shown when placing a machine (under the pointer) or hovering a machine.</summary>
         void UpdateRings()
         {
             var game = TDGame.Instance;
@@ -210,16 +210,26 @@ namespace PokerTD
             if (ringPreview != null) ringPreview.Show(false);
 
             Vector3? centre = null;
+            BuffMachine source = null;          // placed machine under the pointer
+            TDConfig.BuffType sourceType = null; // its type, or the type being placed
+            Tower orderTower = null;            // hovered tower: numbers above its machines, no rings
             bool fight = game.Current == TDGame.Phase.Deploy || game.Current == TDGame.Phase.Wave;
             if (fight)
             {
-                if (game.Current == TDGame.Phase.Deploy && MachineSelected && hovered != null && hovered.IsFree && !hovered.isPath)
+                if (game.Current == TDGame.Phase.Deploy && MachineSelected && StockIndex < game.MachineStock.Count && hovered != null && hovered.IsFree && !hovered.isPath)
+                {
                     centre = hovered.transform.position;
-                else if (hovered != null && hovered.machine != null) centre = hovered.transform.position;
-                else if (HoveredTower != null)
-                    foreach (var m in BuffMachine.All)
-                        if (m.RingOf(HoveredTower.transform.position) > 0) { centre = m.transform.position; centre = new Vector3(centre.Value.x, 0f, centre.Value.z); break; }
+                    sourceType = game.MachineStock[StockIndex];
+                }
+                else if (hovered != null && hovered.machine != null)
+                {
+                    centre = hovered.transform.position;
+                    source = hovered.machine;
+                    sourceType = source.Type;
+                }
+                else if (HoveredTower != null) orderTower = HoveredTower;   // Wong, 2026-11-25: no rings on tower hover
             }
+            UpdateBadges(centre, source, sourceType, orderTower);
             if (centre.HasValue != ringCentre.HasValue || (centre.HasValue && Flat(centre.Value - ringCentre.Value) > 0.1f))
             {
                 ringCentre = centre;
@@ -239,6 +249,49 @@ namespace PokerTD
                 float wave = front <= reach + ringWaveWidth ? Mathf.Exp(-x * x * 3f) : 0f;   // bright band around the front
                 n.SetRing(k, RingColors[Mathf.Min(k, RingColors.Length) - 1], Mathf.Lerp(ringIdle, 1f, wave));
             }
+        }
+
+        // ---------- order numbers above towers and machines (Wong, 2026-11-25) ----------
+        [Header("Order numbers (badges)")]
+        [Tooltip("Number above a tower when a machine is hovered or placed. On = the real step of this machine's buff on that tower (1 = applied first, other machines counted). Off = the ring number. Default on.")]
+        public bool badgeRealStep = true;
+        OrderBadges badges;
+        readonly System.Collections.Generic.List<OrderBadges.Entry> badgeList = new System.Collections.Generic.List<OrderBadges.Entry>();
+
+        /// <summary>Machine hovered or being placed: a badge above each tower in its rings with the step of its buff.
+        /// Tower hovered: a badge above each machine that reaches it, in the order the buffs are applied.</summary>
+        void UpdateBadges(Vector3? centre, BuffMachine source, TDConfig.BuffType type, Tower tower)
+        {
+            if (badges == null) badges = OrderBadges.I != null ? OrderBadges.I : gameObject.AddComponent<OrderBadges>();
+            badgeList.Clear();
+            if (centre.HasValue && type != null && type.BuffsTowers)   // Suit Field / Scavenger buff no tower
+            {
+                foreach (var t in Tower.All)
+                {
+                    if (t == null) continue;
+                    int k = BuffMachine.RingAt(centre.Value, t.transform.position);
+                    if (k <= 0) continue;
+                    int step = k;
+                    if (badgeRealStep)
+                    {
+                        // same sort as DamageCalc.BuffsOn: lower ring first; same ring: built first goes first (a new machine is built last)
+                        step = 1;
+                        foreach (var b in DamageCalc.BuffsOn(t))
+                        {
+                            if (b.machine == source) continue;
+                            if (b.ring < k || (b.ring == k && (source == null || b.machine.BuildOrder < source.BuildOrder))) step++;
+                        }
+                    }
+                    badgeList.Add(new OrderBadges.Entry { target = t.transform, number = step, color = type.color });
+                }
+            }
+            else if (tower != null)
+            {
+                var list = DamageCalc.BuffsOn(tower);
+                for (int i = 0; i < list.Count; i++)
+                    badgeList.Add(new OrderBadges.Entry { target = list[i].machine.transform, number = i + 1, color = list[i].machine.Type.color });
+            }
+            badges.Show(badgeList);
         }
 
         static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }

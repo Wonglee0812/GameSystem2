@@ -85,11 +85,11 @@ namespace PokerTD.UI
             var s = game.config.Stats(hand);
             int lvl = game.Level(hand);
             float chips = s.chips * (1f + s.chipsPerLevel * (lvl - 1));
-            string locked = game.IsUnlocked(hand) ? "" : "\n<color=#FF8060>Locked: bursts as High Card</color>";
+            string locked = game.IsUnlocked(hand) ? "" : $"\n<color=#FF8060>{Loc.T("combo.locked", "Locked: bursts as High Card")}</color>";
             // the same tooltip as the build cards (UiKit), Wong 2026-11-24
-            UiKit.ShowTip($"<b>{HandEvaluator.Name(hand).ToUpper()}</b>  <color=#FFC640>lvl {lvl}</color>\n"
-                         + $"<size=80%>Base burst: <color=#60B0FF>{chips:0} chips</color> x <color=#FF6060>{s.mult:0.#} mult</color> = <b>{chips * s.mult:0}</b>\n"
-                         + "Buff machines come on top.</size>" + locked, mouse.position.ReadValue());
+            UiKit.ShowTip($"<b>{HandEvaluator.Name(hand).ToUpper()}</b>  <color=#FFC640>{Loc.T("combo.level", "lvl {0}", lvl)}</color>\n"
+                         + "<size=80%>" + Loc.T("combo.base", "Base burst: {0} x {1} = {2}", $"<color=#60B0FF>{chips:0} chips</color>", $"<color=#FF6060>{s.mult:0.#} mult</color>", $"<b>{chips * s.mult:0}</b>") + "\n"
+                         + Loc.T("combo.more", "Buff machines come on top.") + "</size>" + locked, mouse.position.ReadValue());
             tipShown = true;
         }
 
@@ -123,10 +123,10 @@ namespace PokerTD.UI
             var game = TDGame.Instance;
             int need = game.config.flushStraightCards;
             var sb = new StringBuilder();
-            if (game.PickingHandForItem >= 0) sb.Append("<color=#FFD860><b>Pick a hand to level up</b></color>\n");
+            if (game.PickingHandForItem >= 0) sb.Append("<color=#FFD860><b>" + Loc.T("combo.pick", "Pick a hand to level up") + "</b></color>\n");
             bool world = WorldTarget != null;   // on the table: the COMBOS title is its own text, the list has 2 columns
-            if (!world) sb.Append($"<b>COMBOS</b>  <size=80%><color=#BBBBBB>{cards.Count} card(s) on towers</color></size>\n");
-            if (cards.Count == 0 && game.PickingHandForItem < 0) { sb.Append("<color=#BBBBBB>Drag cards onto towers.</color>"); return sb.ToString(); }
+            if (!world) sb.Append($"<b>{Loc.T("hud.combos", "COMBOS")}</b>  <size=80%><color=#BBBBBB>{Loc.T("combo.oncount", "{0} card(s) on towers", cards.Count)}</color></size>\n");
+            if (cards.Count == 0 && game.PickingHandForItem < 0) { sb.Append("<color=#BBBBBB>" + Loc.T("combo.empty", "Drag cards onto towers.") + "</color>"); return sb.ToString(); }
 
             var rankCounts = cards.GroupBy(c => c.rank).Select(g => g.Count()).OrderByDescending(n => n).ToList();
             int top = rankCounts.Count > 0 ? rankCounts[0] : 0, second = rankCounts.Count > 1 ? rankCounts[1] : 0;
@@ -155,7 +155,7 @@ namespace PokerTD.UI
                 bool picking = game.PickingHandForItem >= 0;
                 if (!picking && !done && have <= 1 && hand != HandType.HighCard) continue;   // nothing started yet
                 if (picking && !game.IsUnlocked(hand)) continue;                               // locked hands can not be levelled
-                string locked = game.IsUnlocked(hand) ? "" : "  <color=#FF8060>locked</color>";
+                string locked = game.IsUnlocked(hand) ? "" : "  <color=#FF8060>" + Loc.T("combo.lockedtag", "locked") + "</color>";
                 string col = hand == best ? "#FFD860" : done ? "#FFFFFF" : "#999999";
                 if (!world)
                 {
@@ -170,8 +170,8 @@ namespace PokerTD.UI
                 if (column == 0) sb.Append("\n");
             }
             if (world && column == 1) sb.Append("\n");
-            if (world) sb.Append($"<size=80%><color=#BBBBBB>{cards.Count} card(s) on towers. </color></size>");
-            sb.Append($"<size=80%><color=#BBBBBB>Best on one enemy: {HandEvaluator.Name(game.BestReachableHand)}{(game.BurstAtBestHand && game.BestReachableHand > HandType.HighCard ? " (bursts at once)" : "")}. Hover a hand for its damage.</color></size>");
+            if (world) sb.Append($"<size=80%><color=#BBBBBB>{Loc.T("combo.oncount", "{0} card(s) on towers", cards.Count)}. </color></size>");
+            sb.Append($"<size=80%><color=#BBBBBB>{Loc.T("combo.best", "Best on one enemy: {0}{1}. Hover a hand for its damage.", HandEvaluator.Name(game.BestReachableHand), game.BurstAtBestHand && game.BestReachableHand > HandType.HighCard ? Loc.T("combo.atonce", " (bursts at once)") : "")}</color></size>");
             return sb.ToString();
         }
 

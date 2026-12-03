@@ -1,0 +1,942 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: PokerTD_UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: e37d0fd108e4e534eb534b6b5f012479, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 3010854912
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103129600
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323904
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323905
+    m_Localized: '{0} for each {1} card in the burst'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323906
+    m_Localized: '{0} for each {1} card in the burst'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323907
+    m_Localized: '{0} for each {1} card in the burst'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323908
+    m_Localized: '{0} for each {1} card in the burst'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323909
+    m_Localized: '{0} if the hand contains a Pair'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323910
+    m_Localized: '{0} for each $1 you hold'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323911
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323912
+    m_Localized: '{0} for each wave cleared without losing a life. Back to 0 when
+      you lose a life.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323913
+    m_Localized: '{0} if the hand contains a {1}. The hand type changes at the start
+      of every wave'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323914
+    m_Localized: '{0}. 1 in {1} chance to break after a wave.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323915
+    m_Localized: The next machine in this tower's order triggers twice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323916
+    m_Localized: '{0} x the ring number of the tower (outer rings get more)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323917
+    m_Localized: Copies the machine just before it in this tower's order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323918
+    m_Localized: Each Common machine on this tower also gives {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323919
+    m_Localized: '{0} for each life lost'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323920
+    m_Localized: Gains {0} for each card destroyed from your deck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323921
+    m_Localized: 'At wave start: gains {0} and destroys a random other machine'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323922
+    m_Localized: 'With less than {0} lives: creates 1 random item at the start of
+      each wave (needs a free item slot)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323923
+    m_Localized: 1 in {0} chance to level up the hand that bursts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323924
+    m_Localized: Gains {0} for each item you use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323925
+    m_Localized: '{0} for each tower on the map'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323926
+    m_Localized: '{0} and {1} for each empty tower slot'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107323927
+    m_Localized: '{0} for each card left in your hand'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518208
+    m_Localized: 'Enemies in ring 1: all their card marks become {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518209
+    m_Localized: Gains {0} for each enemy killed in rings 1-2 this wave. Resets at
+      wave end.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518210
+    m_Localized: '{0} per {1} card'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518211
+    m_Localized: '{0} with a Pair'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518212
+    m_Localized: '{0} (${1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518213
+    m_Localized: '{0} ({1} waves)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518214
+    m_Localized: '{0} if it contains {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518215
+    m_Localized: '{0} (1 in {1} to break)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518216
+    m_Localized: next machine triggers twice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518217
+    m_Localized: +{mult} Mult (ring {r})  |  +{v} Mult x ring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518218
+    m_Localized: copies the machine before it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518219
+    m_Localized: '{0} after each Common machine'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518220
+    m_Localized: '{0} ({1} lives lost)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518221
+    m_Localized: '{0} ({1} cards destroyed)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518222
+    m_Localized: '{0} ({1} kills this wave)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518223
+    m_Localized: 'active: 1 item per wave  |  works below {n} lives'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518224
+    m_Localized: '1 in {0}: level up the hand'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518225
+    m_Localized: '{0} ({1} items used)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518226
+    m_Localized: '{0} ({1} towers)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518227
+    m_Localized: '{0} {1} ({2} empty)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518228
+    m_Localized: '{0} ({1} in hand)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518229
+    m_Localized: ring 1 marks become {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518230
+    m_Localized: 'Now:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518231
+    m_Localized: Common  |  Uncommon  |  Rare  |  Legendary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518232
+    m_Localized: 'Right-click: back to your hand, to move it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518233
+    m_Localized: 'Key {0}. Click, then click a grass tile. Right-click: sell for
+      ${1}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518234
+    m_Localized: Buff machine for the towers in its rings. Goes to your stock; place
+      it on the board.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518235
+    m_Localized: '{0} MACHINE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518236
+    m_Localized: Not enough gold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518237
+    m_Localized: Click to buy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518238
+    m_Localized: Item slots are full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518239
+    m_Localized: '{0}. One use.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518240
+    m_Localized: '{0}: level {1} -> {2}. More chips for this hand.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518241
+    m_Localized: One more tower on the map at the same time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518242
+    m_Localized: One more buff machine on the map at the same time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518243
+    m_Localized: '{0} counts as itself, not as High Card.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518244
+    m_Localized: Permanent shop upgrade.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518245
+    m_Localized: '{0} +1 level'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518246
+    m_Localized: +1 tower slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518247
+    m_Localized: +1 machine slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518248
+    m_Localized: Unlock {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518249
+    m_Localized: buff machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518250
+    m_Localized: hand upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518251
+    m_Localized: "slot \xB7 uncommon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518252
+    m_Localized: "item \xB7 {description}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518253
+    m_Localized: "unlock \xB7 rare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518254
+    m_Localized: shop upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518255
+    m_Localized: +1 machine slot in the shop (now {0}, max {1}).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518256
+    m_Localized: +1 item slot in the shop (now {0}, max {1}).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518257
+    m_Localized: +1 upgrade slot in the shop (now {0}, max {1}).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518258
+    m_Localized: Rerolls cost $1 less (first reroll now ${0}, lowest ${1}).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518259
+    m_Localized: Rare machine chance {0}% -> {1}%. One buy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518260
+    m_Localized: Uncommon machine chance {0}% -> {1}%. One buy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518261
+    m_Localized: all enemies half speed 5s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518262
+    m_Localized: +1 discard this turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518263
+    m_Localized: burst every marked enemy now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518264
+    m_Localized: stop the front enemy 4s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518265
+    m_Localized: +1 level to a hand you pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518266
+    m_Localized: +1 tower slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518267
+    m_Localized: +1 machine slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518268
+    m_Localized: destroy 1-2 selected hand cards from your deck for the rest of the
+      run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518269
+    m_Localized: up to 3 selected hand cards become Hearts for the rest of the run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518270
+    m_Localized: up to 3 selected hand cards become Diamonds for the rest of the
+      run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518271
+    m_Localized: up to 3 selected hand cards become Clubs for the rest of the run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518272
+    m_Localized: up to 3 selected hand cards become Spades for the rest of the run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518273
+    m_Localized: +1 rank to up to 2 selected hand cards (A becomes 2)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518274
+    m_Localized: -1 rank to up to 2 selected hand cards (2 becomes A)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518275
+    m_Localized: your next shop roll has at least 1 Rare machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518276
+    m_Localized: your next shop roll has at least 1 Uncommon machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518277
+    m_Localized: empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518278
+    m_Localized: game over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518279
+    m_Localized: a Rare Ticket is already waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518280
+    m_Localized: an Uncommon Ticket is already waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518281
+    m_Localized: use on the board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518282
+    m_Localized: deploy only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518283
+    m_Localized: select 1-{0} cards in your hand first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518284
+    m_Localized: no enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518285
+    m_Localized: no marked enemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518286
+    m_Localized: Click a hand in COMBOS on the right board (Esc cancels).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518287
+    m_Localized: Key {n}. Click, then click a {path / grass} tile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518288
+    m_Localized: Tower limit reached.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518289
+    m_Localized: no card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518290
+    m_Localized: No buff machine reaches this tower.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518291
+    m_Localized: Buff order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518292
+    m_Localized: nothing to copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518293
+    m_Localized: 'copies {0}: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518294
+    m_Localized: lvl {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518295
+    m_Localized: 'Base burst: {0} x {1} = {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518296
+    m_Localized: Buff machines come on top.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3111518297
+    m_Localized: 'Locked: bursts as High Card'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4347953283072
+    m_Localized: Spade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809024
+    m_Localized: Heart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809025
+    m_Localized: Diamond
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809026
+    m_Localized: Club
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809027
+    m_Localized: Spades
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809028
+    m_Localized: Hearts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809029
+    m_Localized: Diamonds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809030
+    m_Localized: Clubs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809031
+    m_Localized: a suit (rolled in the shop)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809032
+    m_Localized: random hand type
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809033
+    m_Localized: Common
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809034
+    m_Localized: Uncommon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809035
+    m_Localized: Rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809036
+    m_Localized: Legendary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809037
+    m_Localized: '{0} (ring {1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348007809038
+    m_Localized: '{0} x ring'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003328
+    m_Localized: 'active: 1 item per wave'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003329
+    m_Localized: works below {0} lives
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003330
+    m_Localized: all enemies half speed 5s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003331
+    m_Localized: +1 discard this turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003332
+    m_Localized: burst every marked enemy now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003333
+    m_Localized: stop the front enemy 4s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003334
+    m_Localized: +1 level to a hand you pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003335
+    m_Localized: +1 tower slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003336
+    m_Localized: +1 machine slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003337
+    m_Localized: destroy 1-2 selected hand cards from your deck for the rest of the
+      run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003338
+    m_Localized: up to 3 selected hand cards become Hearts for the rest of the run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003339
+    m_Localized: up to 3 selected hand cards become Diamonds for the rest of the
+      run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003340
+    m_Localized: up to 3 selected hand cards become Clubs for the rest of the run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003341
+    m_Localized: up to 3 selected hand cards become Spades for the rest of the run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003342
+    m_Localized: +1 rank to up to 2 selected hand cards (A becomes 2)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003343
+    m_Localized: -1 rank to up to 2 selected hand cards (2 becomes A)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003344
+    m_Localized: your next shop roll has at least 1 Rare machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003345
+    m_Localized: your next shop roll has at least 1 Uncommon machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003346
+    m_Localized: Click a hand in COMBOS (Esc cancels).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003347
+    m_Localized: Key {0}. Click, then click a path tile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003348
+    m_Localized: Key {0}. Click, then click a grass tile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003349
+    m_Localized: SETTINGS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003350
+    m_Localized: LANGUAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003351
+    m_Localized: RESTART
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003352
+    m_Localized: MAIN MENU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003353
+    m_Localized: QUIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003354
+    m_Localized: BACK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003355
+    m_Localized: DECK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4348012003356
+    m_Localized: POKER HANDS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111739995029504
+    m_Localized: LEVEL {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692800
+    m_Localized: WAVE {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692801
+    m_Localized: ECONOMY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692802
+    m_Localized: HEALTH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692803
+    m_Localized: LIVES  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692804
+    m_Localized: BUILD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692805
+    m_Localized: TOWERS  {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692806
+    m_Localized: MACHINES  {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692807
+    m_Localized: HAND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692808
+    m_Localized: DISCARDS  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692809
+    m_Localized: DECK  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692810
+    m_Localized: Items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692811
+    m_Localized: COMBOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692812
+    m_Localized: Shown during the battle turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692813
+    m_Localized: PICK A HAND IN COMBOS (ESC CANCELS)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692814
+    m_Localized: 'READY: PRESS START WAVE (SPACE)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692815
+    m_Localized: PUT A CARD ON A TOWER TO START
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692816
+    m_Localized: WAVE IN PROGRESS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692817
+    m_Localized: 'SHOP: BUY, THEN CONTINUE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692818
+    m_Localized: 'GAME OVER: PRESS R'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692819
+    m_Localized: ADD A POKER CARD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692820
+    m_Localized: Pick a hand to level up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692821
+    m_Localized: '{0} card(s) on towers'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692822
+    m_Localized: Drag cards onto towers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692823
+    m_Localized: locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692824
+    m_Localized: 'Best on one enemy: {0}{1}. Hover a hand for its damage.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692825
+    m_Localized: ' (bursts at once)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692826
+    m_Localized: WAVE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692827
+    m_Localized: WAVE CLEARED!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692828
+    m_Localized: LEVEL {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692829
+    m_Localized: Start Wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692830
+    m_Localized: Discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692831
+    m_Localized: 'SORT: RANK'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692832
+    m_Localized: 'SORT: SUIT'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692833
+    m_Localized: FULL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692834
+    m_Localized: FREE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692835
+    m_Localized: SHOP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692836
+    m_Localized: MACHINES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692837
+    m_Localized: ITEMS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692838
+    m_Localized: UPGRADES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692839
+    m_Localized: CONTINUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692840
+    m_Localized: REROLL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692841
+    m_Localized: GAME OVER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692842
+    m_Localized: "YOU REACHED LEVEL {0}  \xB7  WAVE {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692843
+    m_Localized: Press R or click Restart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692844
+    m_Localized: '{0} of {1} cards left to draw'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692845
+    m_Localized: Grey = in your hand or on a tower.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692846
+    m_Localized: Aces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692847
+    m_Localized: Face cards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692848
+    m_Localized: Numbers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692849
+    m_Localized: Level, chips and mult of every hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692850
+    m_Localized: HAND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692851
+    m_Localized: LEVEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692852
+    m_Localized: LOCKED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692853
+    m_Localized: BEST NOW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692854
+    m_Localized: Locked hands burst as High Card. Hand Level cards in the shop add
+      chips. Buff machines come on top.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692855
+    m_Localized: Frozen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692856
+    m_Localized: BOOM! towers stunned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692857
+    m_Localized: +{0} gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692858
+    m_Localized: Back to hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692859
+    m_Localized: +1 item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692860
+    m_Localized: '{0} level up!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692861
+    m_Localized: Eaten by Madness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692862
+    m_Localized: Overclock broke!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692863
+    m_Localized: PLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111740095692864
+    m_Localized: playtest
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

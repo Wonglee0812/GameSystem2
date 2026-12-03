@@ -4,15 +4,23 @@ using UnityEngine;
 namespace BrickPanic
 {
     /// <summary>A thunderstorm (Wong, 2026-11-25). Lightning strikes again and again; each strike picks a random spot and
-    /// hits the HIGHEST thing within strikeRadius of it - a brick, a person or the ground. Steel bricks count as higher than
-    /// they are (they draw the lightning), so a tall steel pillar works as a lightning rod: it takes the strike and sends it
-    /// safely into the ground. Other materials are damaged (wood also catches fire), a person who is hit loses a lot of
+    /// hits the HIGHEST thing within strikeRadius of it - a brick, a person or the ground. A Lightning Rod gadget that covers the
+    /// spot takes the strike instead and sends it safely into the ground, until it melts (Wong, 2026-11-25: steel no longer
+    /// works as a rod). Other materials are damaged (wood also catches fire), a person who is hit loses a lot of
     /// health, and people close to a strike on the ground get a smaller side flash. The test is MATERIAL + HEIGHT.
     /// A short glow on the target warns the player just before each strike.</summary>
     public class LightningStorm : Disaster
     {
         [Header("References")]
         public MapGenerator map;
+
+        [Header("Fire (Wong, 2026-11-25: with a rod, lightning was a free win)")]
+        [Tooltip("From this level on, a strike that does not hit a rod also lights a fire on the ground there. Default 3.")]
+        public int fireFromLevel = 3;
+        [Tooltip("Radius of that ground fire in metres. Default 1.2.")]
+        public float groundFireRadius = 1.2f;
+
+        int level = 1;
         public PhysicsActivator activator;
         [Tooltip("Material of the bolt line (vertex colours, unlit: M_BP_Bolt).")]
         public Material boltMaterial;
@@ -26,7 +34,7 @@ namespace BrickPanic
         public Vector2 interval = new Vector2(0.8f, 1.6f);
         [Tooltip("A strike hits the highest thing within this many metres of its random spot. Default 6.")]
         public float strikeRadius = 6f;
-        [Tooltip("Steel counts this many metres higher than it is (lightning rod). Default 4.")]
+        [Tooltip("Not used any more: steel no longer draws lightning, the Lightning Rod gadget does (Wong, 2026-11-25).")]
         public float steelBonus = 4f;
         [Tooltip("Part of the strikes aimed near a person with no roof (the rest at random spots). Default 0.4.")]
         [Range(0f, 1f)] public float aimAtExposed = 0.4f;
@@ -90,6 +98,7 @@ namespace BrickPanic
 
         public override void SetLevel(int level)
         {
+            this.level = level;
             if (baseInterval.x < 0f) { baseInterval = interval; basePersonDamage = personDamage; baseSide = sideFlashDamage; baseWear = brickWear; }
             int k = Mathf.Max(0, level - 1);
             interval = baseInterval / (1f + fasterPerLevel * k);
@@ -145,6 +154,15 @@ namespace BrickPanic
                 if (open.Count > 0) { var who = open[Random.Range(0, open.Count)]; Vector2 m = Random.insideUnitCircle * 1.5f; spot = who.transform.position + new Vector3(m.x, 0f, m.y); }
             }
             var target = new Pending { point = spot };
+            var rod = LightningRod.Covering(spot);
+            if (rod != null)
+            {
+                target.block = rod.Block;
+                target.point = rod.Tip;
+                target.at = Time.time + warnTime;
+                AddWarning(target);
+                return;
+            }
             float best = GroundTop(spot);
             target.point = new Vector3(spot.x, best, spot.z);
             float r2 = strikeRadius * strikeRadius;
@@ -154,7 +172,7 @@ namespace BrickPanic
                 var bounds = b.Box.bounds;
                 Vector3 d = bounds.center - spot; d.y = 0f;
                 if (d.sqrMagnitude > r2) continue;
-                float h = bounds.max.y + (IsSteel(b) ? steelBonus : 0f);
+                float h = bounds.max.y;   // steel no longer draws lightning: only the rod does (Wong, 2026-11-25)
                 if (h > best) { best = h; target.block = b; target.person = null; target.point = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z); }
             }
             foreach (var p in Person.All)
@@ -166,6 +184,12 @@ namespace BrickPanic
                 if (h > best) { best = h; target.person = p; target.block = null; target.point = p.transform.position + Vector3.up * 1.9f * p.transform.localScale.y; }
             }
             target.at = Time.time + warnTime;
+            AddWarning(target);
+        }
+
+        /// <summary>Glow light at the target, then the strike follows after warnTime.</summary>
+        void AddWarning(Pending target)
+        {
             var lg = new GameObject("StrikeWarning").AddComponent<Light>();
             lg.type = LightType.Point;
             lg.color = glowColor;
@@ -191,7 +215,7 @@ namespace BrickPanic
             }
             else if (p.block != null)
             {
-                if (IsSteel(p.block)) grounded = true;   // the rod takes it safely into the ground
+                if (p.block.gadget is LightningRod hitRod) { grounded = true; hitRod.TakeStrike(); }   // the rod takes it safely into the ground
                 else
                 {
                     if (activator != null) activator.DamageBlock(p.block, brickWear);
@@ -213,6 +237,12 @@ namespace BrickPanic
             BPJuice.Flash(grounded ? 0.6f : 1f);
             BPJuice.ScreenFlash(grounded ? 0.35f : 0.55f);
             Scorch(at, grounded);
+            if (!grounded && level >= fireFromLevel)
+            {
+                Vector3 g = at;
+                if (Physics.Raycast(at + Vector3.up * 0.2f, Vector3.down, out var down, 30f, BrickGrid.QueryMask, QueryTriggerInteraction.Ignore)) g = down.point;
+                FireSpot.Create(g, groundFireRadius, 0f);
+            }
             cloudFlash = 1f;
             lastStrike = at;
             StartCoroutine(Thunder(at));
